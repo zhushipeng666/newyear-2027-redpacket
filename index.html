@@ -4388,11 +4388,16 @@ window.CONFIG = {
   // 生成 4 位防伪暗码的简易校验盐值（老板可用网址后加 ?verify=1 核验）
   secretSalt: 'ZSP-2027-NY-LUCKY',
 
-  // 本地持久化存储键名
-  storageKeys: {
-    lockedReceipt: 'redpacket_2027_locked_receipt_v1',
-    nickname: 'redpacket_2027_her_name_v1',
-  },
+  // 本地持久化存储键名（按路径与版本隔离，避免同域名下不同分享链接互串旧存档）
+  storageKeys: (function () {
+    const scope = (typeof location !== 'undefined' && location.pathname
+      ? location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '')
+      : '') || '/';
+    return {
+      lockedReceipt: `redpacket_2027_locked_receipt_v41::${scope}`,
+      nickname: `redpacket_2027_her_name_v41::${scope}`,
+    };
+  })(),
 };
 
 /* ---------- 金额与防伪工具（全程整数“分”运算，杜绝浮点误差） ---------- */
