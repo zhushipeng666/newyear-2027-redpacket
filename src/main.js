@@ -139,13 +139,34 @@ window.App = (function () {
     }
   }
 
+  function recoverIosViewport() {
+    try { window.scrollTo(0, 0); } catch (_) {}
+    syncViewportHeight();
+    setTimeout(() => {
+      try { window.scrollTo(0, 0); } catch (_) {}
+      syncViewportHeight();
+    }, 120);
+    setTimeout(() => {
+      try { window.scrollTo(0, 0); } catch (_) {}
+      syncViewportHeight();
+    }, 320);
+  }
+
   function init() {
     window.Acts1to3.hydrateBossAvatars();
     syncViewportHeight();
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', syncViewportHeight);
+      window.visualViewport.addEventListener('scroll', () => {
+        try { window.scrollTo(0, 0); } catch (_) {}
+        syncViewportHeight();
+      });
     }
     window.addEventListener('resize', syncViewportHeight);
+    document.addEventListener('focusout', (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') recoverIosViewport();
+    });
     const mute = $('btn-mute');
     function syncMute(muted) {
       $('mute-icon').textContent = muted ? '🔇' : '🔊';

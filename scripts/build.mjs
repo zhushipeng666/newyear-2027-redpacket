@@ -47,6 +47,27 @@ if (!scriptBlockRegex.test(html)) {
 }
 html = html.replace(scriptBlockRegex, () => `<script>\n${bundledJs}\n</script>`);
 
+// Inline all WebP assets as explicit data:image/webp;base64 URIs so iOS Safari / WKWebView
+// always decodes them cleanly even if the host serves .webp as application/octet-stream.
+let inlinedCount = 0;
+if (fs.existsSync(ASSETS)) {
+  for (const file of fs.readdirSync(ASSETS)) {
+    if (!file.endsWith('.webp')) continue;
+    const data = fs.readFileSync(path.join(ASSETS, file)).toString('base64');
+    const dataUri = `data:image/webp;base64,${data}`;
+    const ref = `./assets/${file}`;
+    if (html.includes(ref)) {
+      html = html.split(ref).join(dataUri);
+      inlinedCount += 1;
+    }
+  }
+}
+
+const leftoverRefs = html.match(/\.\/assets\/[^\s"'`)]+/g) || [];
+if (leftoverRefs.length > 0) {
+  throw new Error(`Un-inlined ./assets/ references remain: ${leftoverRefs.join(', ')}`);
+}
+
 fs.writeFileSync(path.join(DIST, 'index.html'), html, 'utf8');
 
 const htmlSize = fs.statSync(path.join(DIST, 'index.html')).size;
@@ -54,4 +75,4 @@ let assetTotal = 0;
 for (const f of fs.readdirSync(DIST_ASSETS)) {
   assetTotal += fs.statSync(path.join(DIST_ASSETS, f)).size;
 }
-console.log(`Built dist/index.html (${(htmlSize / 1024).toFixed(1)} KB) + ${fs.readdirSync(DIST_ASSETS).length} assets (${(assetTotal / 1024).toFixed(1)} KB total)`);
+console.log(`Built dist/index.html (${(htmlSize / 1024).toFixed(1)} KB, ${inlinedCount} WebPs inlined, 0 external ./assets/ refs) + ${fs.readdirSync(DIST_ASSETS).length} fallback assets (${(assetTotal / 1024).toFixed(1)} KB total)`);

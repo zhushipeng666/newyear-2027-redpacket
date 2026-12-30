@@ -13,6 +13,20 @@ window.AudioEngine = (function () {
   let printerTimer = null;
   let noiseBuffer = null;
 
+  let unlocked = false;
+
+  function unlockSilentBuffer(c) {
+    if (unlocked || !c) return;
+    try {
+      const b = c.createBuffer(1, 1, 22050);
+      const src = c.createBufferSource();
+      src.buffer = b;
+      src.connect(c.destination);
+      if (typeof src.start === 'function') src.start(0);
+      unlocked = true;
+    } catch (_) {}
+  }
+
   function ensureContext() {
     try {
       if (!ctx) {
@@ -20,9 +34,10 @@ window.AudioEngine = (function () {
         if (!AudioCtx) return null;
         ctx = new AudioCtx();
       }
-      if (ctx.state === 'suspended') {
+      if (ctx.state !== 'running') {
         ctx.resume().catch(() => {});
       }
+      unlockSilentBuffer(ctx);
       if (!noiseBuffer && ctx) {
         const sr = ctx.sampleRate;
         const len = Math.floor(sr * 1.2);
@@ -113,9 +128,16 @@ window.AudioEngine = (function () {
     heartbeatTimer = setTimeout(scheduleHeartbeat, interval);
   }
 
-  // 微信前后台切换时自动恢复音频上下文
+  // iOS Safari / 微信 WKWebView：首个触摸/点击手势立即解锁音频上下文
+  const firstGestureUnlock = () => {
+    if (!muted) ensureContext();
+  };
+  document.addEventListener('touchstart', firstGestureUnlock, { once: true, passive: true, capture: true });
+  document.addEventListener('click', firstGestureUnlock, { once: true, passive: true, capture: true });
+
+  // 微信前后台切换及 iOS 来电/Siri/语音中断后自动恢复音频上下文
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && ctx && ctx.state === 'suspended' && !muted) {
+    if (!document.hidden && ctx && ctx.state !== 'running' && !muted) {
       ctx.resume().catch(() => {});
     }
   });
@@ -125,7 +147,7 @@ window.AudioEngine = (function () {
       ensureContext();
     },
     resume() {
-      if (ctx && ctx.state === 'suspended') {
+      if (ctx && ctx.state !== 'running') {
         ctx.resume().catch(() => {});
       }
     },

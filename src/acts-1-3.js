@@ -68,6 +68,7 @@ window.Acts1to3 = (function () {
   let holdingActive = false;
   let holdPointerId = null;
   let holdBlurHandler = null;
+  let holdTouchPrevent = null;
   let holdTargetCardId = null;
   let cctvTimers = [];
   let cctvFrameTimer = null;
@@ -122,6 +123,10 @@ window.Acts1to3 = (function () {
       target.onpointerup = null;
       target.onpointercancel = null;
       target.onlostpointercapture = null;
+      if (holdTouchPrevent) {
+        target.removeEventListener('touchstart', holdTouchPrevent);
+        holdTouchPrevent = null;
+      }
     }
   }
 
@@ -692,6 +697,13 @@ window.Acts1to3 = (function () {
     holdBlurHandler = () => cancelHold(null);
     window.addEventListener('blur', holdBlurHandler);
 
+    if (holdTouchPrevent) {
+      target.removeEventListener('touchstart', holdTouchPrevent);
+      holdTouchPrevent = null;
+    }
+    holdTouchPrevent = (e) => { e.preventDefault(); };
+    target.addEventListener('touchstart', holdTouchPrevent, { passive: false });
+
     target.onpointerdown = startHold;
     target.onpointerup = cancelHold;
     target.onpointercancel = cancelHold;
@@ -717,6 +729,10 @@ window.Acts1to3 = (function () {
     target.onpointerup = null;
     target.onpointercancel = null;
     target.onlostpointercapture = null;
+    if (holdTouchPrevent) {
+      target.removeEventListener('touchstart', holdTouchPrevent);
+      holdTouchPrevent = null;
+    }
 
     // 0.45s 骤静黑屏反差！让期待坠落
     window.AudioEngine.stopHeartbeatAbrupt();

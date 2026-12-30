@@ -77,8 +77,8 @@ window.CONFIG = {
       ? location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '')
       : '') || '/';
     return {
-      lockedReceipt: `redpacket_2027_locked_receipt_v43::${scope}`,
-      nickname: `redpacket_2027_her_name_v43::${scope}`,
+      lockedReceipt: `redpacket_2027_locked_receipt_v44::${scope}`,
+      nickname: `redpacket_2027_her_name_v44::${scope}`,
     };
   })(),
 };

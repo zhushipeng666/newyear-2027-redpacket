@@ -475,6 +475,9 @@ window.Acts4to5 = (function () {
     const { ctx, canvas } = view;
     canvas.style.pointerEvents = 'auto';
     canvas.style.touchAction = 'none';
+    const preventGrabTouch = (e) => { e.preventDefault(); };
+    canvas.addEventListener('touchstart', preventGrabTouch, { passive: false });
+    stage.disposeWith(() => canvas.removeEventListener('touchstart', preventGrabTouch));
     const gs = window.gameState;
     const budget = money.getBudgetCents();
     const grabCap = budget.grabCap;
@@ -1344,7 +1347,7 @@ window.Acts4to5 = (function () {
     ctx.restore();
 
     ctx.fillStyle = 'rgba(157,99,46,0.095)';
-    for (let i = 0; i < 12500; i++) {
+    for (let i = 0; i < 4500; i++) {
       ctx.fillRect(random(40, 709), random(49, 1189), random(0.5, 1.8), random(0.5, 1.3));
     }
 
