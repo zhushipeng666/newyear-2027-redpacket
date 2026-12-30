@@ -77,8 +77,8 @@ window.CONFIG = {
       ? location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '')
       : '') || '/';
     return {
-      lockedReceipt: `redpacket_2027_locked_receipt_v44::${scope}`,
-      nickname: `redpacket_2027_her_name_v44::${scope}`,
+      lockedReceipt: `redpacket_2027_locked_receipt_v45::${scope}`,
+      nickname: `redpacket_2027_her_name_v45::${scope}`,
     };
   })(),
 };
@@ -101,6 +101,22 @@ window.MoneyUtil = {
       grabCap: this.toCents(b.grabCap),
       comp: this.toCents(b.compensation),
     };
+  },
+  // 向上取整至吉利尾数（.66 / .68 / .86 / .88），同时避开个位含 4 的金额（x4 -> x6）
+  toLuckyTotalCents(rawCents, maxCapCents = 12888) {
+    const raw = Math.max(0, Math.round(Number(rawCents || 0)));
+    const cap = Math.max(raw, Math.round(Number(maxCapCents || 12888)));
+    const luckyDecs = [66, 68, 86, 88];
+    const startYuan = Math.floor(raw / 100);
+    const maxYuan = Math.floor(cap / 100);
+    for (let y = startYuan; y <= maxYuan; y++) {
+      if (y % 10 === 4) continue;
+      for (const dec of luckyDecs) {
+        const cand = y * 100 + dec;
+        if (cand >= raw && cand <= cap) return cand;
+      }
+    }
+    return cap;
   },
 };
 
@@ -213,6 +229,7 @@ window.createFreshGameState = function createFreshGameState(isReplayMode = false
     compCents: budget.comp,
     grabAttempts: 1,
     retryPenaltyCents: 0,
+    luckyAdjustCents: 0,
     totalCents: 0,
     receiptCode: '',
     timestamp: '',

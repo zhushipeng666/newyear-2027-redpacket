@@ -990,7 +990,13 @@ window.Acts4to5 = (function () {
       $('grab-settle-grab').textContent = amount;
       hidden('grab-settle-fee-row', cfg.cumulativeFeeCents <= 0);
       $('grab-settle-fee').textContent = '-' + money.formatYuan(cfg.cumulativeFeeCents);
-      $('grab-settle-total').textContent = money.formatYuan(Math.max(0, gs.slotCents + gs.grabCents + gs.compCents - cfg.cumulativeFeeCents));
+      const rawTotal = Math.max(0, gs.slotCents + gs.grabCents + gs.compCents - cfg.cumulativeFeeCents);
+      const maxCapCents = budget.slotMax + budget.grabCap + budget.comp;
+      const luckyTotal = money.toLuckyTotalCents(rawTotal, maxCapCents);
+      const luckyAdjust = Math.max(0, luckyTotal - rawTotal);
+      hidden('grab-settle-lucky-row', luckyAdjust <= 0);
+      $('grab-settle-lucky').textContent = '+' + money.formatYuan(luckyAdjust);
+      $('grab-settle-total').textContent = money.formatYuan(luckyTotal);
       const warning = $('grab-retry-warning');
       hidden('btn-grab-settle-retry', safeAttempt === 3);
       if (safeAttempt < 3) {
@@ -1142,7 +1148,12 @@ window.Acts4to5 = (function () {
 
   function finishRound(gs) {
     const penalty = Math.max(0, gs.retryPenaltyCents || 0);
-    gs.totalCents = Math.max(0, gs.slotCents + gs.grabCents + gs.compCents - penalty);
+    const budget = money.getBudgetCents();
+    const rawTotal = Math.max(0, gs.slotCents + gs.grabCents + gs.compCents - penalty);
+    const maxCapCents = budget.slotMax + budget.grabCap + budget.comp;
+    const luckyTotal = money.toLuckyTotalCents(rawTotal, maxCapCents);
+    gs.luckyAdjustCents = Math.max(0, luckyTotal - rawTotal);
+    gs.totalCents = luckyTotal;
     gs.receiptCode = window.computeAntiTamperCode(gs.totalCents, gs.herName, CONFIG.myName, CONFIG.secretSalt);
     const date = new Date();
     const pad = (n) => String(n).padStart(2, '0');
@@ -1152,6 +1163,7 @@ window.Acts4to5 = (function () {
       ...gs, filesOpened: gs.filesOpened.slice(), myName: CONFIG.myName, closingPS: CONFIG.closingPS,
       isReplayMode: Boolean(gs.isReplayMode),
       grabAttempts: gs.grabAttempts || 1, retryPenaltyCents: penalty,
+      luckyAdjustCents: gs.luckyAdjustCents,
       bombHitCount: gs.bombHitCount ?? 0, caughtCount: gs.caughtCount ?? 0, bsodDodged: gs.bsodDodged ?? false,
     };
     if (!gs.isReplayMode) window.Store.saveLockedReceipt(receipt);
@@ -1291,6 +1303,7 @@ window.Acts4to5 = (function () {
   // 屏幕和导出使用同一组已格式化的字段，重访时不读取二刷战绩。
   function receiptFields(receipt) {
     const penaltyCents = Math.max(0, receipt.retryPenaltyCents || 0);
+    const luckyCents = Math.max(0, receipt.luckyAdjustCents || 0);
     return {
       isReplay: Boolean(receipt.isReplayMode),
       her: receipt.herName || CONFIG.defaultHerName,
@@ -1300,6 +1313,8 @@ window.Acts4to5 = (function () {
       comp: money.formatYuan(receipt.compCents),
       penaltyCents,
       penalty: '-' + money.formatYuan(penaltyCents),
+      luckyCents,
+      lucky: '+' + money.formatYuan(luckyCents),
       total: money.formatYuan(receipt.totalCents),
       code: receipt.receiptCode,
       ps: receipt.closingPS ?? CONFIG.closingPS,
@@ -1413,18 +1428,22 @@ window.Acts4to5 = (function () {
     text('赔偿明细项目', 76, 250, 22, muted, 700);
     text('核定金额', 674, 250, 22, muted, 700, 'right');
     const rows = [
-      ['金库老虎机保底金额', fields.slot],
-      ['金库失控期间抢救资金', fields.grab],
-      ['老板作弊精神损失赔偿', fields.comp],
+      { label: '金库老虎机保底金额', amount: fields.slot, color: ink, font: mono },
+      { label: '金库失控期间抢救资金', amount: fields.grab, color: ink, font: mono },
+      { label: '老板作弊精神损失赔偿', amount: fields.comp, color: ink, font: mono },
     ];
-    if (fields.penaltyCents > 0) rows.push(['不服重开惩罚手续费', fields.penalty]);
-    rows.push(['老板上诉与反悔申请', '驳回']);
-    const startY = rows.length === 5 ? 296 : 303;
-    const step = rows.length === 5 ? 43 : 51;
-    rows.forEach(([label, amount], i) => {
-      const y = startY + i * step;
-      text(label, 76, y, 25);
-      text(amount, 674, y, 27, i >= 3 ? red : ink, 800, 'right', 225, i === rows.length - 1 ? sans : mono);
+    if (fields.penaltyCents > 0) rows.push({ label: '不服重开惩罚手续费', amount: fields.penalty, color: red, font: mono });
+    if (fields.luckyCents > 0) rows.push({ label: '老板强行凑吉利尾数', amount: fields.lucky, color: '#b45309', font: mono });
+    rows.push({ label: '老板上诉与反悔申请', amount: '驳回', color: red, font: sans });
+    const layout = rows.length === 6
+      ? { startY: 288, step: 37, labelSize: 22, amtSize: 24 }
+      : rows.length === 5
+        ? { startY: 296, step: 43, labelSize: 24, amtSize: 26 }
+        : { startY: 303, step: 51, labelSize: 25, amtSize: 27 };
+    rows.forEach((row, i) => {
+      const y = layout.startY + i * layout.step;
+      text(row.label, 76, y, layout.labelSize);
+      text(row.amount, 674, y, layout.amtSize, row.color, 800, 'right', 225, row.font);
     });
     rule(490);
     text('最终应赔付总额', 76, 559, 30, red, 900);
@@ -1559,10 +1578,11 @@ window.Acts4to5 = (function () {
     const fields = receiptFields(receipt);
     window.gameState.isReplayMode = fields.isReplay;
     const stage = begin('scene-act5');
-    ['her', 'boss', 'slot', 'grab', 'comp', 'penalty', 'total', 'code', 'ps', 'time', 'stats'].forEach((key) => {
+    ['her', 'boss', 'slot', 'grab', 'comp', 'penalty', 'lucky', 'total', 'code', 'ps', 'time', 'stats'].forEach((key) => {
       $('rcp-' + key).textContent = fields[key];
     });
     hidden('rcp-penalty-row', fields.penaltyCents <= 0);
+    hidden('rcp-lucky-row', fields.luckyCents <= 0);
     hidden('receipt-replay-watermark', !fields.isReplay);
     $('receipt-replay-watermark').setAttribute('aria-hidden', String(!fields.isReplay));
     $('rcp-barcode').innerHTML = FxEngine.renderBarcodeSvg(receipt.receiptCode);
