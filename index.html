@@ -2444,6 +2444,428 @@ button {
   margin-bottom: 12px;
 }
 
+/* =====================================================================
+ * V2.0 高星开源视觉精修层
+ * 参考：pokemon-cards-css / jdan/98.css / cool-retro-term / canvas-confetti
+ * ===================================================================== */
+
+.ambient-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 第一幕违规角标 */
+.violation-badge {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  left: 14px;
+  z-index: 30;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, #ef4444, #991b1b);
+  border: 1.5px solid #ffd4d4;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.55);
+  transform: rotate(-6deg);
+  animation: badgePop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+@keyframes badgePop {
+  from { transform: scale(1.7) rotate(-14deg); opacity: 0; }
+  to { transform: scale(1) rotate(-6deg); opacity: 1; }
+}
+
+/* pokemon-cards-css 风格：全息箔片折射 + 指针动态倾斜高光 */
+.envelope-card {
+  --mx: 50%;
+  --my: 36%;
+  --rx: 0deg;
+  --ry: 0deg;
+}
+.envelope-inner {
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+}
+.envelope-card.face-down .envelope-inner {
+  transform: rotateX(var(--rx)) rotateY(calc(180deg + var(--ry)));
+}
+.envelope-front::after,
+.envelope-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  opacity: 0.42;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 250, 224, 0.85) 0%, rgba(255, 212, 110, 0.22) 32%, transparent 65%),
+    repeating-linear-gradient(125deg, rgba(255, 216, 122, 0.14) 0 6px, rgba(255, 118, 178, 0.1) 6px 12px, rgba(112, 216, 255, 0.1) 12px 18px);
+  transition: opacity 0.2s ease;
+}
+.envelope-front.jackpot::after {
+  opacity: 0.72;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.95) 0%, rgba(255, 218, 92, 0.45) 30%, transparent 62%),
+    linear-gradient(135deg, rgba(255, 225, 120, 0.3), rgba(255, 120, 190, 0.25), rgba(120, 225, 255, 0.25), rgba(255, 232, 130, 0.3));
+}
+
+/* cool-retro-term 风格：CRT 曲面玻璃反光 + VHS 故障条 + 对焦框 */
+.cctv-glass-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 26% 18%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
+    radial-gradient(ellipse at 50% 50%, transparent 56%, rgba(0, 0, 0, 0.52) 100%);
+}
+.cctv-glitch-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 18px;
+  top: 22%;
+  z-index: 22;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,60,60,0.38), rgba(255,255,255,0.48), rgba(60,255,220,0.35));
+  mix-blend-mode: screen;
+  animation: vhsTear 0.22s steps(3) infinite;
+}
+@keyframes vhsTear {
+  0% { top: 18%; transform: translateX(-6px); opacity: 0.9; }
+  50% { top: 54%; transform: translateX(8px); opacity: 0.55; }
+  100% { top: 76%; transform: translateX(-3px); opacity: 0.85; }
+}
+.cctv-frame {
+  font-style: normal;
+  color: #88ffb3;
+  font-size: 10px;
+  opacity: 0.85;
+  margin-left: 2px;
+}
+.reticle-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: #ff4545;
+  border-style: solid;
+}
+.reticle-corner.tl { top: -3px; left: -3px; border-width: 3px 0 0 3px; }
+.reticle-corner.tr { top: -3px; right: -3px; border-width: 3px 3px 0 0; }
+.reticle-corner.bl { bottom: -3px; left: -3px; border-width: 0 0 3px 3px; }
+.reticle-corner.br { bottom: -3px; right: -3px; border-width: 0 3px 3px 0; }
+.zoom-tag {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #ff2f2f;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+/* 第二幕砸机：3D 大锤挥动 + 漫画拟声词 + 警灯 */
+.smash-fx-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  overflow: hidden;
+}
+.smash-siren-icon {
+  position: absolute;
+  top: calc(56px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px;
+  height: 56px;
+  z-index: 12;
+  filter: drop-shadow(0 0 18px rgba(255, 60, 60, 0.95));
+  animation: sirenBounce 0.3s ease infinite alternate;
+}
+@keyframes sirenBounce {
+  from { transform: translateX(-50%) scale(0.92) rotate(-8deg); }
+  to { transform: translateX(-50%) scale(1.14) rotate(8deg); }
+}
+.smash-hammer-hit {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  transform-origin: 75% 75%;
+  animation: hammerSwing 0.32s cubic-bezier(0.2, 0.85, 0.25, 1) forwards;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
+@keyframes hammerSwing {
+  0% { transform: rotate(-65deg) scale(1.25); opacity: 1; }
+  45% { transform: rotate(22deg) scale(1.0); opacity: 1; }
+  100% { transform: rotate(34deg) scale(0.8); opacity: 0; }
+}
+.smash-comic-word {
+  position: absolute;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffe97a;
+  -webkit-text-stroke: 2px #7a0912;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+  animation: comicPop 0.58s ease-out forwards;
+  white-space: nowrap;
+}
+@keyframes comicPop {
+  0% { transform: translate(-50%, -20%) scale(0.5) rotate(-12deg); opacity: 1; }
+  35% { transform: translate(-50%, -70%) scale(1.18) rotate(6deg); opacity: 1; }
+  100% { transform: translate(-50%, -125%) scale(0.95) rotate(-4deg); opacity: 0; }
+}
+
+/* jdan/98.css 精确 4 层内嵌斜角阴影 */
+.win98-window,
+.win98-error-dialog,
+.win98-start-menu,
+.win98-sticker-caption {
+  border: none !important;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #dfdfdf,
+    inset -2px -2px #808080,
+    inset 2px 2px #fff,
+    6px 8px 0 rgba(0, 0, 0, 0.32) !important;
+}
+.win98-close,
+.win98-mini-btn,
+.win98-start {
+  border: none !important;
+  box-shadow:
+    inset -1px -1px #0a0a0a,
+    inset 1px 1px #fff,
+    inset -2px -2px #808080,
+    inset 2px 2px #dfdfdf !important;
+}
+.win98-content {
+  border: none !important;
+  box-shadow:
+    inset -1px -1px #fff,
+    inset 1px 1px #808080,
+    inset -2px -2px #dfdfdf,
+    inset 2px 2px #0a0a0a !important;
+}
+.win98-starfield {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.win98-start-menu {
+  position: absolute;
+  left: 4px;
+  bottom: calc(40px + env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 224px;
+  background: #c0c0c0;
+  color: #000;
+  display: flex;
+  padding: 3px;
+}
+.start-sidebar {
+  width: 28px;
+  background: linear-gradient(180deg, #000080 0%, #1084d0 100%);
+  color: #fff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+}
+.start-sidebar span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 13px;
+  letter-spacing: 1px;
+  font-weight: 400;
+}
+.start-sidebar strong {
+  font-weight: 900;
+  color: #ffe8a3;
+}
+.start-items {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+}
+.start-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #111;
+}
+.start-item:active,
+.start-item:hover {
+  background: #000080;
+  color: #fff;
+}
+.start-item-gold {
+  color: #7a2c00;
+}
+.start-sep {
+  height: 1px;
+  margin: 3px 6px;
+  background: #808080;
+  border-bottom: 1px solid #fff;
+}
+
+.win98-error-dialog {
+  position: absolute;
+  z-index: 50;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 84%;
+  max-width: 310px;
+  background: #c0c0c0;
+  color: #111;
+  padding: 3px;
+}
+.win98-error-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 12px 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+.win98-error-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+.win98-error-actions {
+  display: flex;
+  justify-content: center;
+  padding-bottom: 12px;
+}
+.win98-error-actions .win98-mini-btn {
+  min-width: 96px;
+  padding: 5px 14px;
+}
+
+/* 第四幕 V2.0：黑客数据雨 + 快捷彩蛋标签 + 3D 锁链 + 老虎机垂直滚轮 */
+.hack-matrix-canvas {
+  opacity: 0.58;
+}
+.hack-shell {
+  position: relative;
+  z-index: 2;
+}
+.hack-chips {
+  margin-bottom: 4px;
+  justify-content: flex-start;
+}
+.chains-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.hack-chains {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.inline-siren {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+  margin-right: 4px;
+}
+
+/* 垂直滚动 0-9 数字鼓轮 */
+.reel {
+  position: relative;
+}
+.reel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0.34) 0%, transparent 24%, transparent 76%, rgba(0,0,0,0.38) 100%);
+  border-radius: 6px;
+}
+.reel-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+.reel-strip span {
+  height: 58px;
+  line-height: 58px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 900;
+  color: #6b0d18;
+}
+.reel.bounce {
+  animation: reelOvershoot 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+@keyframes reelOvershoot {
+  0% { transform: translateY(5px); }
+  55% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+
+.grab-badge.combo {
+  background: linear-gradient(90deg, #ff70a6, #ffd166);
+  color: #360718;
+  animation: comboPulse 0.35s ease;
+}
+@keyframes comboPulse {
+  0% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+/* 尾声条形码 */
+.rcp-barcode {
+  margin-top: 6px;
+  opacity: 0.92;
+}
+
+/* 二刷顶部提示条出现时，自动给各幕顶部留出安全边距（零遮挡） */
+.app-root.has-replay-banner .scene-act1,
+.app-root.has-replay-banner .cctv-shell,
+.app-root.has-replay-banner .smash-bg {
+  padding-top: calc(56px + env(safe-area-inset-top));
+}
+.app-root.has-replay-banner .win98-icons {
+  padding-top: calc(62px + env(safe-area-inset-top));
+}
+.app-root.has-replay-banner .grab-hud {
+  padding-top: calc(56px + env(safe-area-inset-top));
+}
+.app-root.has-replay-banner .smash-siren-icon {
+  top: calc(96px + env(safe-area-inset-top));
+}
+.app-root.has-replay-banner .violation-badge {
+  top: calc(58px + env(safe-area-inset-top));
+}
+
 </style>
 </head>
 <body>
@@ -2466,6 +2888,7 @@ button {
          ========================================================= -->
     <section id="scene-checkin" class="scene scene-checkin active" aria-label="贵宾登记">
       <div class="bg-layer bg-arcade"></div>
+      <canvas id="checkin-ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
       <div class="checkin-blur-scrim"></div>
       <div class="checkin-card">
         <div class="checkin-ribbon">2027 NEW YEAR SPECIAL</div>
@@ -2506,7 +2929,9 @@ button {
          ========================================================= -->
     <section id="scene-act1" class="scene scene-act1" aria-label="第一幕 红包抽奖">
       <div class="bg-layer bg-arcade"></div>
+      <canvas id="act1-ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
       <div class="marquee-lights top"></div>
+      <div id="act1-violation-badge" class="violation-badge hidden">违规 ×1</div>
 
       <header class="act1-header">
         <div class="act1-pill">2027 元旦特别福利</div>
@@ -2634,8 +3059,10 @@ button {
           <div class="cctv-screen" id="cctv-screen">
             <div class="cctv-scanlines"></div>
             <div class="cctv-noise"></div>
+            <div class="cctv-glass-glare"></div>
+            <div id="cctv-glitch-bar" class="cctv-glitch-bar hidden"></div>
             <div class="cctv-hud-top">
-              <span class="cctv-rec"><span class="rec-dot"></span>REC ●</span>
+              <span class="cctv-rec"><span class="rec-dot"></span>REC ● <em id="cctv-frame" class="cctv-frame">F:0001</em></span>
               <span id="cctv-time">2026-12-31 23:58:14</span>
             </div>
             <div class="cctv-hud-bottom">
@@ -2656,7 +3083,9 @@ button {
                 <div class="cctv-env"></div>
               </div>
               <div id="cctv-zoom-box" class="cctv-zoom-box hidden">
-                <span>发现可疑动作!</span>
+                <span class="reticle-corner tl"></span><span class="reticle-corner tr"></span>
+                <span class="reticle-corner bl"></span><span class="reticle-corner br"></span>
+                <span class="zoom-tag">发现可疑动作!</span>
               </div>
               <!-- 鬼鬼祟祟伸出的手 SVG -->
               <div id="cctv-sneaky-hand" class="cctv-sneaky-hand">
@@ -2708,6 +3137,8 @@ button {
       <div id="act2-smash" class="act2-subview">
         <div class="smash-bg" id="smash-bg">
           <div id="smash-siren" class="smash-siren hidden"></div>
+          <img id="smash-siren-icon" class="smash-siren-icon hidden" src="./assets/prop_siren.webp" alt="警报" />
+          <div id="smash-fx-layer" class="smash-fx-layer" aria-hidden="true"></div>
 
           <div class="smash-header">
             <div class="smash-meter-label">
@@ -2784,6 +3215,7 @@ button {
     <section id="scene-act3" class="scene scene-act3" aria-label="第三幕 老板私人后台">
       <div class="win98-desktop">
         <div class="win98-wallpaper">
+          <canvas id="win98-starfield" class="win98-starfield" aria-hidden="true"></canvas>
           <div class="win98-boss-sticker">
             <img class="boss-avatar-img" data-mood="smug" alt="老板壁纸" />
             <div class="win98-sticker-caption">老板的绝对公平后台 · 1998</div>
@@ -2817,6 +3249,20 @@ button {
             <span class="icon-label">受害者行为日志.txt</span>
           </button>
 
+          <button type="button" class="win98-icon" data-file="trash">
+            <span class="icon-art">
+              <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+                <path d="M12 14h24l-3 28H15z" fill="#d9e4ea" stroke="#22303c" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M10 10h28v4H10z" fill="#b8c9d4" stroke="#22303c" stroke-width="2.5"/>
+                <line x1="19" y1="20" x2="20" y2="36" stroke="#536878" stroke-width="2.2"/>
+                <line x1="24" y1="20" x2="24" y2="36" stroke="#536878" stroke-width="2.2"/>
+                <line x1="29" y1="20" x2="28" y2="36" stroke="#536878" stroke-width="2.2"/>
+                <rect x="18" y="6" width="12" height="4" fill="#9fb2bf" stroke="#22303c" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="icon-label">回收站 (老板良心)</span>
+          </button>
+
           <button type="button" class="win98-icon icon-vault" data-file="vault">
             <span class="icon-art vault-glow">
               <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
@@ -2830,6 +3276,35 @@ button {
             </span>
             <span class="icon-label">老板私人金库.exe</span>
           </button>
+        </div>
+
+        <!-- 经典 Win98 开始菜单 -->
+        <div id="win98-start-menu" class="win98-start-menu hidden" role="menu">
+          <div class="start-sidebar"><span>BOSS <strong>98</strong></span></div>
+          <div class="start-items">
+            <button type="button" class="start-item" data-start-action="plan">📁 黑幕策划案.txt</button>
+            <button type="button" class="start-item" data-start-action="log">📄 受害者行为日志.txt</button>
+            <button type="button" class="start-item" data-start-action="trash">🗑️ 老板良心回收站</button>
+            <div class="start-sep"></div>
+            <button type="button" class="start-item" data-start-action="destroy">💣 销毁黑幕证据.bat</button>
+            <div class="start-sep"></div>
+            <button type="button" class="start-item start-item-gold" data-start-action="vault">🔒 启动私人金库.exe</button>
+          </div>
+        </div>
+
+        <!-- Win98 经典报错弹窗 -->
+        <div id="win98-error-dialog" class="win98-error-dialog hidden" role="alertdialog">
+          <div class="win98-titlebar">
+            <span>系统警告 - 权限不足</span>
+            <button id="btn-win98-err-close" type="button" class="win98-close" aria-label="关闭">×</button>
+          </div>
+          <div class="win98-error-body">
+            <span class="win98-error-icon">⛔</span>
+            <p id="win98-error-text">权限不足：系统已站在受害者这边，拒绝销毁黑幕证据！</p>
+          </div>
+          <div class="win98-error-actions">
+            <button id="btn-win98-err-ok" type="button" class="win98-mini-btn">确定 (OK)</button>
+          </div>
         </div>
 
         <!-- 复古 Win98 记事本弹窗 -->
@@ -2867,6 +3342,7 @@ button {
     <section id="scene-act4" class="scene scene-act4" aria-label="第四幕 老板金库失控">
       <!-- 阶段 1：后台篡改余额 -->
       <div id="act4-hack" class="act4-subview active">
+        <canvas id="hack-matrix-canvas" class="ambient-canvas hack-matrix-canvas" aria-hidden="true"></canvas>
         <div class="hack-shell">
           <div class="hack-badge">ROOT ACCESS GRANTED · 已强制接管</div>
           <div class="hack-status-line">
@@ -2887,8 +3363,15 @@ button {
               autocomplete="off"
             />
             <div id="hack-chains" class="hack-chains hidden">
-              <span>⛓️ 已锁定 · 防破产协议生效 ⛓️</span>
+              <img class="chains-icon" src="./assets/prop_chains.webp" alt="" />
+              <span>已锁定 · 防破产协议生效</span>
             </div>
+          </div>
+
+          <div class="quick-chips hack-chips" id="hack-quick-chips">
+            <button type="button" class="chip-btn" data-hack-preset="520">520</button>
+            <button type="button" class="chip-btn" data-hack-preset="888.88">888.88</button>
+            <button type="button" class="chip-btn" data-hack-preset="1314">1314</button>
           </div>
 
           <div class="hack-boss-card">
@@ -2911,6 +3394,7 @@ button {
       <!-- 阶段 2：幸运老虎机 -->
       <div id="act4-slot" class="act4-subview">
         <div class="bg-layer bg-arcade"></div>
+        <canvas id="slot-confetti-canvas" class="fx-canvas" aria-hidden="true"></canvas>
         <div class="slot-stage" id="slot-stage">
           <div class="slot-top-promise">
             “老板已放弃抵抗。本次抽奖绝无黑幕，抽到多少，基础红包就是多少。”
@@ -2949,7 +3433,8 @@ button {
           </button>
 
           <div id="slot-leak-alert" class="slot-leak-alert hidden">
-            🚨 严重故障：金库泄压阀已损坏！大量资金正在泄漏！请立即远离设备！
+            <img class="inline-siren" src="./assets/prop_siren.webp" alt="" />
+            严重故障：金库泄压阀已损坏！大量资金正在泄漏！请立即远离设备！
           </div>
 
           <div id="slot-leak-boss" class="slot-leak-boss hidden">
@@ -2986,6 +3471,7 @@ button {
         <div class="grab-badges">
           <span id="grab-double-badge" class="grab-badge double hidden">👑 全场双倍 2x！</span>
           <span id="grab-cap-badge" class="grab-badge cap hidden">🏦 金库已搬空！</span>
+          <span id="grab-combo-badge" class="grab-badge combo hidden">COMBO x2</span>
           <span id="grab-boss-hits" class="grab-badge hits">暴打老板 0 次</span>
         </div>
 
@@ -3005,6 +3491,7 @@ button {
          ========================================================= -->
     <section id="scene-act5" class="scene scene-act5" aria-label="尾声 强制赔偿小票">
       <canvas id="fireworks-canvas" class="fx-canvas fireworks-canvas"></canvas>
+      <canvas id="act5-confetti-canvas" class="fx-canvas" aria-hidden="true"></canvas>
 
       <div class="act5-scroll">
         <div id="locked-revisit-banner" class="locked-revisit-banner hidden">
@@ -3051,6 +3538,7 @@ button {
               <div class="receipt-code-box">
                 <span>凭据防伪暗码：</span>
                 <strong id="rcp-code">#27-0000</strong>
+                <div id="rcp-barcode" class="rcp-barcode"></div>
               </div>
 
               <div class="receipt-boss-corner">
@@ -3152,6 +3640,11 @@ window.CONFIG = {
     bolt: './assets/prop_bolt.webp',
     spark: './assets/prop_spark.webp',
     confetti: './assets/prop_confetti.webp',
+    hammer: './assets/prop_hammer.webp',
+    siren: './assets/prop_siren.webp',
+    chains: './assets/prop_chains.webp',
+    trophy: './assets/prop_trophy.webp',
+    sparkles: './assets/prop_sparkles.webp',
   },
 
   // 当前生效预算（推荐版定制：严格锁定最终金额 ¥88.00 ～ ¥128.88）
@@ -3487,6 +3980,16 @@ window.AudioEngine = (function () {
     playWin98Click() {
       tone({ freq: 920, endFreq: 620, type: 'square', duration: 0.035, gain: 0.055 });
     },
+    playWin98Boot() {
+      const notes = [392.0, 523.25, 659.25, 783.99];
+      notes.forEach((f, idx) => {
+        tone({ freq: f, type: 'triangle', duration: idx === 3 ? 0.42 : 0.2, gain: 0.08, delay: idx * 0.11 });
+      });
+    },
+    playWin98Error() {
+      tone({ freq: 240, endFreq: 196, type: 'sawtooth', duration: 0.16, gain: 0.09 });
+      tone({ freq: 185, endFreq: 138, type: 'square', duration: 0.22, gain: 0.06, delay: 0.09 });
+    },
     playShuffleTick() {
       noiseBurst({ duration: 0.065, gain: 0.09, filterType: 'bandpass', freq: 2100, q: 1.8 });
       tone({ freq: 310 + Math.random() * 80, endFreq: 210, type: 'triangle', duration: 0.05, gain: 0.04 });
@@ -3611,10 +4114,15 @@ window.AudioEngine = (function () {
     },
 
     playCoinChime(combo = 1) {
-      const step = Math.min(12, Math.max(0, combo - 1));
-      const base = 988 * Math.pow(1.045, step);
-      tone({ freq: base, type: 'sine', duration: 0.08, gain: 0.11 });
-      tone({ freq: base * 1.498, type: 'triangle', duration: 0.14, gain: 0.085, delay: 0.045 });
+      // 中国五声音阶上行连击（C5 D5 E5 G5 A5 C6 D6 E6 G6）
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98];
+      const idx = Math.min(scale.length - 1, Math.max(0, combo - 1));
+      const base = scale[idx];
+      tone({ freq: base, type: 'sine', duration: 0.09, gain: 0.11 });
+      tone({ freq: base * 1.498, type: 'triangle', duration: 0.15, gain: 0.08, delay: 0.042 });
+      if (combo >= 5) {
+        tone({ freq: base * 2, type: 'sine', duration: 0.11, gain: 0.045, delay: 0.08 });
+      }
     },
     playBossSlap() {
       noiseBurst({ duration: 0.085, gain: 0.19, filterType: 'bandpass', freq: 1700, q: 1.0 });
@@ -3650,6 +4158,376 @@ window.AudioEngine = (function () {
       tone({ freq: 280 + Math.random() * 140, endFreq: 980, type: 'sine', duration: 0.22, gain: 0.035 });
       noiseBurst({ duration: 0.28, gain: 0.045, filterType: 'lowpass', freq: 1900, q: 0.8, delay: 0.2 });
     },
+  };
+})();
+
+
+/* ===== fx.js ===== */
+/* =====================================================================
+ * 《2027 · 不太正规的红包领取中心》高精视觉特效引擎 (window.FxEngine)
+ * 参考开源项目：
+ * - simeydotme/pokemon-cards-css: 全息箔片折射 + 指针/倾斜动态高光
+ * - catdad/canvas-confetti: 物理彩带/纸屑抛射（空气阻力、翻滚、重力、摇摆）
+ * - Windows 98 Starfield / Matrix Gold / CODE-128 风格确定性防伪条形码
+ * ===================================================================== */
+
+window.FxEngine = (function () {
+  const handles = new Map();
+
+  function stopHandle(key) {
+    const h = handles.get(key);
+    if (!h) return;
+    if (h.raf) cancelAnimationFrame(h.raf);
+    if (h.cleanup) h.cleanup();
+    handles.delete(key);
+  }
+
+  function resizeCanvas(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || canvas.parentElement?.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || canvas.parentElement?.clientHeight || window.innerHeight;
+    if (w > 0 && h > 0) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  /* 1. 飘金箔微尘（Check-in & 第一幕氛围背景） */
+  function startAmbientGold(canvas, key = 'ambientGold') {
+    stopHandle(key);
+    if (!canvas) return () => {};
+    let { ctx, w, h } = resizeCanvas(canvas);
+    if (!ctx) return () => {};
+
+    const count = 34;
+    const motes = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 1.2 + Math.random() * 2.8,
+      vy: -(12 + Math.random() * 24),
+      vx: (Math.random() - 0.5) * 14,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.25 + Math.random() * 0.55,
+      gold: Math.random() > 0.22,
+    }));
+
+    let last = performance.now();
+    const state = { raf: 0, cleanup: null };
+
+    const onResize = () => {
+      ({ ctx, w, h } = resizeCanvas(canvas));
+    };
+    window.addEventListener('resize', onResize);
+    state.cleanup = () => {
+      window.removeEventListener('resize', onResize);
+      if (ctx) ctx.clearRect(0, 0, w, h);
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      if (!document.hidden && canvas.offsetParent !== null) {
+        ctx.clearRect(0, 0, w, h);
+        for (const m of motes) {
+          m.phase += dt * 1.8;
+          m.x += (m.vx + Math.sin(m.phase) * 8) * dt;
+          m.y += m.vy * dt;
+          if (m.y < -12) {
+            m.y = h + 10;
+            m.x = Math.random() * w;
+          }
+          if (m.x < -12) m.x = w + 8;
+          if (m.x > w + 12) m.x = -8;
+          const a = m.alpha * (0.65 + Math.sin(m.phase * 1.6) * 0.35);
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fillStyle = m.gold
+            ? `rgba(255, 226, 138, ${a.toFixed(3)})`
+            : `rgba(255, 168, 178, ${(a * 0.7).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+      state.raf = requestAnimationFrame(tick);
+    };
+
+    handles.set(key, state);
+    state.raf = requestAnimationFrame(tick);
+    return () => stopHandle(key);
+  }
+
+  /* 2. 全息箔片交互（参考 simeydotme/pokemon-cards-css） */
+  function bindHoloCard(cardEl) {
+    if (!cardEl || cardEl.dataset.holoBound === '1') return;
+    cardEl.dataset.holoBound = '1';
+
+    const update = (clientX, clientY) => {
+      const rect = cardEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      const py = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+      const rx = ((py - 50) / 50) * -10;
+      const ry = ((px - 50) / 50) * 12;
+      cardEl.style.setProperty('--mx', `${px.toFixed(1)}%`);
+      cardEl.style.setProperty('--my', `${py.toFixed(1)}%`);
+      cardEl.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+      cardEl.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+    };
+
+    cardEl.addEventListener('pointermove', (e) => {
+      update(e.clientX, e.clientY);
+    });
+    cardEl.addEventListener('pointerleave', () => {
+      cardEl.style.setProperty('--mx', '50%');
+      cardEl.style.setProperty('--my', '36%');
+      cardEl.style.setProperty('--rx', '0deg');
+      cardEl.style.setProperty('--ry', '0deg');
+    });
+  }
+
+  /* 3. 物理彩带/纸屑抛射（参考 catdad/canvas-confetti） */
+  function confettiBurst(canvas, opts = {}) {
+    if (!canvas) return () => {};
+    const key = opts.key || `confetti_${canvas.id || 'default'}`;
+    stopHandle(key);
+    let { ctx, w, h } = resizeCanvas(canvas);
+    if (!ctx) return () => {};
+
+    const colors = opts.colors || ['#ffd966', '#ff4f5e', '#fff3c4', '#ff9f43', '#4cd9a0', '#7fd8ff'];
+    const count = opts.count || 76;
+    const originX = (opts.originX ?? 0.5) * w;
+    const originY = (opts.originY ?? 0.36) * h;
+    const spread = opts.spread ?? Math.PI * 0.72;
+    const maxLife = opts.durationMs || 2600;
+
+    const pieces = Array.from({ length: count }, () => {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * spread;
+      const speed = 260 + Math.random() * 420;
+      const shape = Math.random() > 0.35 ? 'ribbon' : 'circle';
+      return {
+        x: originX + (Math.random() - 0.5) * 40,
+        y: originY + (Math.random() - 0.5) * 20,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 60,
+        w: shape === 'ribbon' ? 6 + Math.random() * 7 : 5 + Math.random() * 4,
+        h: shape === 'ribbon' ? 10 + Math.random() * 9 : 5 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        tilt: Math.random() * Math.PI * 2,
+        vtilt: (Math.random() - 0.5) * 14,
+        wobble: Math.random() * Math.PI * 2,
+        vwobble: 4 + Math.random() * 6,
+        drag: 0.96 + Math.random() * 0.025,
+        shape,
+      };
+    });
+
+    const start = performance.now();
+    let last = start;
+    const state = { raf: 0, cleanup: () => { if (ctx) ctx.clearRect(0, 0, w, h); } };
+
+    const tick = (now) => {
+      const elapsed = now - start;
+      const dt = Math.min(0.04, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      ctx.clearRect(0, 0, w, h);
+
+      const fade = elapsed > maxLife * 0.62 ? Math.max(0, 1 - (elapsed - maxLife * 0.62) / (maxLife * 0.38)) : 1;
+      for (const p of pieces) {
+        p.vx *= Math.pow(p.drag, dt * 60);
+        p.vy = p.vy * Math.pow(p.drag, dt * 60) + 560 * dt;
+        p.wobble += p.vwobble * dt;
+        p.tilt += p.vtilt * dt;
+        p.x += (p.vx + Math.sin(p.wobble) * 32) * dt;
+        p.y += p.vy * dt;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.tilt);
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = p.color;
+        if (p.shape === 'circle') {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.w * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.scale(1, Math.cos(p.wobble) * 0.85 + 0.15);
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        }
+        ctx.restore();
+      }
+
+      if (elapsed < maxLife) {
+        state.raf = requestAnimationFrame(tick);
+      } else {
+        stopHandle(key);
+      }
+    };
+
+    handles.set(key, state);
+    state.raf = requestAnimationFrame(tick);
+    return () => stopHandle(key);
+  }
+
+  /* 4. 经典 Windows 98 3D 星空屏保 Canvas */
+  function startWin98Starfield(canvas, key = 'win98Stars') {
+    stopHandle(key);
+    if (!canvas) return () => {};
+    let { ctx, w, h } = resizeCanvas(canvas);
+    if (!ctx) return () => {};
+
+    const stars = Array.from({ length: 58 }, () => ({
+      x: (Math.random() - 0.5) * 2,
+      y: (Math.random() - 0.5) * 2,
+      z: 0.1 + Math.random() * 0.9,
+    }));
+
+    let last = performance.now();
+    const state = { raf: 0, cleanup: null };
+    const onResize = () => { ({ ctx, w, h } = resizeCanvas(canvas)); };
+    window.addEventListener('resize', onResize);
+    state.cleanup = () => {
+      window.removeEventListener('resize', onResize);
+      if (ctx) ctx.clearRect(0, 0, w, h);
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      if (!document.hidden && canvas.offsetParent !== null) {
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.52;
+        const cy = h * 0.42;
+        for (const s of stars) {
+          s.z -= dt * 0.19;
+          if (s.z <= 0.04) {
+            s.x = (Math.random() - 0.5) * 2;
+            s.y = (Math.random() - 0.5) * 2;
+            s.z = 1;
+          }
+          const sx = cx + (s.x / s.z) * (w * 0.45);
+          const sy = cy + (s.y / s.z) * (h * 0.45);
+          if (sx < 0 || sx > w || sy < 0 || sy > h) continue;
+          const sz = Math.max(1, (1 - s.z) * 3.2);
+          ctx.fillStyle = `rgba(218, 255, 250, ${(1 - s.z) * 0.65})`;
+          ctx.fillRect(sx, sy, sz, sz);
+        }
+      }
+      state.raf = requestAnimationFrame(tick);
+    };
+
+    handles.set(key, state);
+    state.raf = requestAnimationFrame(tick);
+    return () => stopHandle(key);
+  }
+
+  /* 5. 第四幕暗金黑客数据雨 */
+  function startMatrixGold(canvas, key = 'matrixGold') {
+    stopHandle(key);
+    if (!canvas) return () => {};
+    let { ctx, w, h } = resizeCanvas(canvas);
+    if (!ctx) return () => {};
+
+    const colW = 20;
+    let cols = Math.max(8, Math.floor(w / colW));
+    let drops = Array.from({ length: cols }, () => Math.random() * h);
+    const glyphs = '0123456789ABCDEF¥$#';
+    let last = performance.now();
+    const state = { raf: 0, cleanup: null };
+
+    const onResize = () => {
+      ({ ctx, w, h } = resizeCanvas(canvas));
+      cols = Math.max(8, Math.floor(w / colW));
+      drops = Array.from({ length: cols }, () => Math.random() * h);
+    };
+    window.addEventListener('resize', onResize);
+    state.cleanup = () => {
+      window.removeEventListener('resize', onResize);
+      if (ctx) ctx.clearRect(0, 0, w, h);
+    };
+
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      if (!document.hidden && canvas.offsetParent !== null) {
+        ctx.fillStyle = 'rgba(11, 7, 8, 0.16)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.font = 'bold 12px monospace';
+        for (let i = 0; i < cols; i++) {
+          const ch = glyphs[(Math.floor(now / 90) + i * 7) % glyphs.length];
+          const x = i * colW + 4;
+          const y = drops[i];
+          ctx.fillStyle = i % 5 === 0 ? 'rgba(255, 224, 118, 0.36)' : 'rgba(90, 232, 148, 0.2)';
+          ctx.fillText(ch, x, y);
+          drops[i] += (48 + (i % 4) * 18) * dt;
+          if (drops[i] > h + 24) drops[i] = -Math.random() * 140;
+        }
+      }
+      state.raf = requestAnimationFrame(tick);
+    };
+
+    handles.set(key, state);
+    state.raf = requestAnimationFrame(tick);
+    return () => stopHandle(key);
+  }
+
+  /* 6. 确定性 CODE-128 风格防伪条形码（HTML SVG 与导出 PNG 双端一致） */
+  function buildBarcodePattern(code) {
+    const str = String(code || '#27-0000');
+    const bars = [1, 1, 2, 1, 1, 2]; // start guard
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      for (let b = 0; b < 5; b++) {
+        bars.push(((c >> b) & 1) ? 2 : 1);
+      }
+    }
+    bars.push(2, 1, 1, 2, 1, 2); // end guard
+    return bars;
+  }
+
+  function renderBarcodeSvg(code) {
+    const bars = buildBarcodePattern(code);
+    let x = 0;
+    const rects = [];
+    bars.forEach((w, idx) => {
+      if (idx % 2 === 0) {
+        rects.push(`<rect x="${x}" y="0" width="${w * 2}" height="38" fill="#241d18"/>`);
+      }
+      x += w * 2;
+    });
+    return `<svg viewBox="0 0 ${x} 38" width="100%" height="34" preserveAspectRatio="none" aria-hidden="true">${rects.join('')}</svg>`;
+  }
+
+  function drawBarcodeCanvas(ctx, code, x, y, width, height) {
+    const bars = buildBarcodePattern(code);
+    const totalUnits = bars.reduce((acc, v) => acc + v, 0);
+    const unit = width / totalUnits;
+    let cx = x;
+    ctx.save();
+    ctx.fillStyle = '#241d18';
+    bars.forEach((v, idx) => {
+      const bw = v * unit;
+      if (idx % 2 === 0) {
+        ctx.fillRect(cx, y, Math.max(1, bw), height);
+      }
+      cx += bw;
+    });
+    ctx.restore();
+  }
+
+  return {
+    startAmbientGold,
+    bindHoloCard,
+    confettiBurst,
+    startWin98Starfield,
+    startMatrixGold,
+    stop: stopHandle,
+    stopAll() {
+      Array.from(handles.keys()).forEach(stopHandle);
+    },
+    renderBarcodeSvg,
+    drawBarcodeCanvas,
   };
 })();
 
@@ -3715,10 +4593,12 @@ window.Acts1to3 = (function () {
   let holdingActive = false;
   let holdTargetCardId = null;
   let cctvTimers = [];
+  let cctvFrameTimer = null;
   let smashCount = 0;
   let smashDone = false;
   let win98ClockTimer = null;
   let listenersBound = false;
+  const COMIC_WORDS = ['砰！', '哐当！', '咔嚓！', 'DUANG！', '咣！', '裂了！'];
 
   const $ = (id) => document.getElementById(id);
 
@@ -3829,6 +4709,7 @@ window.Acts1to3 = (function () {
         </div>
       `;
       card.addEventListener('click', () => handleEnvelopeTap(def.id));
+      if (window.FxEngine) window.FxEngine.bindHoloCard(card);
       stage.appendChild(card);
     });
 
@@ -3954,6 +4835,7 @@ window.Acts1to3 = (function () {
     const drop = ABSURDLE_DROPS[openCount];
     openCount += 1;
 
+    const vBadge = $('act1-violation-badge');
     if (openCount === 1) {
       window.gameState.watchDurationSec = Number(((now - pickStartTs) / 1000).toFixed(2));
       $('btn-honest-accept').classList.remove('hidden');
@@ -3968,15 +4850,27 @@ window.Acts1to3 = (function () {
       window.gameState.firstViolationSec = Number(((now - pickStartTs) / 1000).toFixed(2));
       window.gameState.violationCount = 1;
       $('btn-honest-accept').classList.add('hidden');
+      if (vBadge) {
+        vBadge.textContent = '违规 ×1';
+        vBadge.classList.remove('hidden');
+      }
       window.haptic([25, 40, 25]);
       triggerShake($('envelope-stage'), 'sm');
     } else if (openCount === 3) {
       window.gameState.violationCount = 2;
       $('scene-act1').classList.add('alert-red');
+      if (vBadge) {
+        vBadge.textContent = '违规 ×2';
+        vBadge.classList.remove('hidden');
+      }
       window.haptic(35);
       triggerShake($('scene-act1'), 'sm');
     } else if (openCount === 4) {
       window.gameState.violationCount = 3;
+      if (vBadge) {
+        vBadge.textContent = '违规 ×3';
+        vBadge.classList.remove('hidden');
+      }
       window.haptic(40);
       // 自动把最后一个未翻开的红包放大居中提示
       const remaining = ENVELOPE_DEFS.find((d) => !openedIds.has(d.id));
@@ -4092,6 +4986,10 @@ window.Acts1to3 = (function () {
   function clearCctvTimers() {
     cctvTimers.forEach((t) => clearTimeout(t));
     cctvTimers = [];
+    if (cctvFrameTimer) {
+      clearInterval(cctvFrameTimer);
+      cctvFrameTimer = null;
+    }
   }
 
   function startCctvPlayback() {
@@ -4120,6 +5018,7 @@ window.Acts1to3 = (function () {
     screen.classList.remove('stamp-color');
     stage.classList.remove('zoomed');
     zoomBox.classList.add('hidden');
+    if ($('cctv-glitch-bar')) $('cctv-glitch-bar').classList.add('hidden');
     hand.className = 'cctv-sneaky-hand';
     grabGroup.setAttribute('opacity', '1');
     peaceGroup.setAttribute('opacity', '0');
@@ -4132,11 +5031,18 @@ window.Acts1to3 = (function () {
     speed.textContent = '1.0x';
     caption.textContent = '正在回放 23:58:14 洗牌监控...';
     window.AudioEngine.playCctvStatic(0.7);
+    let frameNo = 1;
+    cctvFrameTimer = setInterval(() => {
+      frameNo += 1;
+      const fEl = $('cctv-frame');
+      if (fEl) fEl.textContent = `F:${String(frameNo).padStart(4, '0')}`;
+    }, 66);
 
     cctvTimers.push(setTimeout(() => {
       speed.textContent = 'PAUSE';
       caption.textContent = '!! 画面异常定格，放大桌面下方 !!';
       zoomBox.classList.remove('hidden');
+      if ($('cctv-glitch-bar')) $('cctv-glitch-bar').classList.remove('hidden');
       stage.classList.add('zoomed');
       window.AudioEngine.playCctvStatic(0.35);
     }, 1150));
@@ -4144,6 +5050,7 @@ window.Acts1to3 = (function () {
     cctvTimers.push(setTimeout(() => {
       speed.textContent = '0.25x 慢动作';
       caption.textContent = '发现一只鬼鬼祟祟的手伸了出来……';
+      if ($('cctv-glitch-bar')) $('cctv-glitch-bar').classList.add('hidden');
       hand.classList.add('reach');
       bossPeek.classList.add('show');
     }, 2050));
@@ -4188,6 +5095,8 @@ window.Acts1to3 = (function () {
     $('smash-pct').textContent = '0%';
     $('smash-meter-fill').style.width = '0%';
     $('smash-siren').classList.add('hidden');
+    if ($('smash-siren-icon')) $('smash-siren-icon').classList.add('hidden');
+    if ($('smash-fx-layer')) $('smash-fx-layer').innerHTML = '';
     $('machine-wrap').classList.remove('tilted');
     $('machine-panel').classList.remove('broken');
     $('machine-wires').classList.add('hidden');
@@ -4288,6 +5197,33 @@ window.Acts1to3 = (function () {
     requestAnimationFrame(tick);
   }
 
+  function spawnSmashHammerFx(stageNum) {
+    const layer = $('smash-fx-layer');
+    const machine = $('machine-wrap');
+    if (!layer || !machine) return;
+    const lr = layer.getBoundingClientRect();
+    const mr = machine.getBoundingClientRect();
+    const cx = (mr.left - lr.left) + mr.width * (0.28 + Math.random() * 0.44);
+    const cy = (mr.top - lr.top) + mr.height * (0.24 + Math.random() * 0.42);
+
+    const hammer = document.createElement('img');
+    hammer.className = 'smash-hammer-hit';
+    hammer.src = (window.CONFIG.propIcons && window.CONFIG.propIcons.hammer) || './assets/prop_hammer.webp';
+    hammer.alt = '';
+    hammer.style.left = `${cx - 12}px`;
+    hammer.style.top = `${cy - 48}px`;
+    layer.appendChild(hammer);
+    setTimeout(() => hammer.remove(), 360);
+
+    const word = document.createElement('span');
+    word.className = 'smash-comic-word';
+    word.textContent = COMIC_WORDS[(stageNum - 1) % COMIC_WORDS.length];
+    word.style.left = `${cx}px`;
+    word.style.top = `${cy - 18}px`;
+    layer.appendChild(word);
+    setTimeout(() => word.remove(), 620);
+  }
+
   function handleSmashTap() {
     if (smashDone) return;
     window.AudioEngine.init();
@@ -4305,10 +5241,18 @@ window.Acts1to3 = (function () {
     window.haptic(smashCount >= 9 ? [40, 25, 60] : 28);
     triggerShake(machine, smashCount >= 7 ? 'lg' : 'md');
     if (smashCount >= 5) triggerShake(bg, 'sm');
+    spawnSmashHammerFx(smashCount);
 
     const stageCfg = SMASH_STAGES.find((s) => smashCount <= s.max) || SMASH_STAGES[SMASH_STAGES.length - 1];
     $('smash-boss-img').src = window.getBossAvatarSrc(stageCfg.mood);
     $('smash-bubble').textContent = stageCfg.line;
+
+    // 递进屏幕故障文字
+    const lcd = $('machine-display-text');
+    if (smashCount === 3) lcd.textContent = '¥0.01?';
+    if (smashCount === 5) lcd.textContent = 'ERR_888';
+    if (smashCount === 7) lcd.textContent = '救命!!';
+    if (smashCount === 9) lcd.textContent = 'NO SIG!';
 
     if (smashCount <= 2) {
       spawnFlyingBolt();
@@ -4325,11 +5269,11 @@ window.Acts1to3 = (function () {
       document.querySelector('.crack-layer[data-stage="3"]').setAttribute('opacity', '1');
       $('machine-panel').classList.add('broken');
       $('machine-wires').classList.remove('hidden');
-      $('machine-display-text').textContent = 'ERR!';
     }
     if (smashCount >= 9) {
       machine.classList.add('tilted');
       $('smash-siren').classList.remove('hidden');
+      if ($('smash-siren-icon')) $('smash-siren-icon').classList.remove('hidden');
     }
     if (smashCount >= 10) {
       smashDone = true;
@@ -4352,19 +5296,31 @@ window.Acts1to3 = (function () {
   function openAct3Desktop() {
     window.App.showScene('scene-act3');
     $('win98-window').classList.add('hidden');
+    if ($('win98-start-menu')) $('win98-start-menu').classList.add('hidden');
+    if ($('win98-error-dialog')) $('win98-error-dialog').classList.add('hidden');
     $('win98-task-owner').textContent = `${window.CONFIG.myName}的私人电脑`;
     updateWin98Clock();
     if (win98ClockTimer) clearInterval(win98ClockTimer);
     win98ClockTimer = setInterval(updateWin98Clock, 15000);
+    window.AudioEngine.playWin98Boot();
+    if (window.FxEngine) window.FxEngine.startWin98Starfield($('win98-starfield'));
   }
 
   function openWin98File(kind) {
     window.AudioEngine.playWin98Click();
+    if ($('win98-start-menu')) $('win98-start-menu').classList.add('hidden');
+    if (kind === 'destroy') {
+      window.AudioEngine.playWin98Error();
+      window.haptic([30, 30, 30]);
+      if ($('win98-error-dialog')) $('win98-error-dialog').classList.remove('hidden');
+      return;
+    }
     if (kind === 'vault') {
       if (!window.gameState.filesOpened.includes('vault')) {
         window.gameState.filesOpened.push('vault');
       }
       if (win98ClockTimer) clearInterval(win98ClockTimer);
+      if (window.FxEngine) window.FxEngine.stop('win98Stars');
       window.Acts4to5.enterHackStage();
       return;
     }
@@ -4419,6 +5375,18 @@ window.Acts1to3 = (function () {
         • 对老板信任度：<strong>0%</strong><br /><br />
         <strong>综合评估：</strong><br />
         ${evalText}
+      `;
+    } else if (kind === 'trash') {
+      title.textContent = '回收站 (老板良心) - 资源管理器';
+      status.textContent = '2 个对象 · 0 字节可用良心';
+      body.innerHTML = `
+        <strong>【已删除 / 被遗弃的秘密】</strong><br /><br />
+        • <code>老板良心.tmp</code> —— <strong>0 KB</strong>（已彻底清空，无法还原）<br />
+        • <code>888.88真红包备份.zip</code> —— <strong>已加密</strong><br />
+        <span style="color:#666;">（解压密码：等老板哪天中彩票再告诉你）</span><br /><br />
+        <div class="secret-tip">
+          <strong>系统提示：</strong>与其翻回收站，不如直接打开 <strong>【老板私人金库.exe】</strong> 搬空他的私房钱！
+        </div>
       `;
     }
 
@@ -4522,8 +5490,20 @@ window.Acts1to3 = (function () {
     });
     $('btn-win98-start').addEventListener('click', () => {
       window.AudioEngine.playWin98Click();
-      window.showToast(`别点开始菜单了，快点【老板私人金库.exe】！`);
+      const menu = $('win98-start-menu');
+      if (menu) menu.classList.toggle('hidden');
     });
+    document.querySelectorAll('[data-start-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openWin98File(btn.getAttribute('data-start-action'));
+      });
+    });
+    const closeErr = () => {
+      window.AudioEngine.playWin98Click();
+      if ($('win98-error-dialog')) $('win98-error-dialog').classList.add('hidden');
+    };
+    if ($('btn-win98-err-close')) $('btn-win98-err-close').addEventListener('click', closeErr);
+    if ($('btn-win98-err-ok')) $('btn-win98-err-ok').addEventListener('click', closeErr);
 
     window.addEventListener('resize', () => {
       if ($('scene-act1').classList.contains('active')) {
@@ -4538,6 +5518,7 @@ window.Acts1to3 = (function () {
     const saved = window.Store.loadNickname();
     if (saved) $('input-her-name').value = saved;
     window.App.showScene('scene-checkin');
+    if (window.FxEngine) window.FxEngine.startAmbientGold($('checkin-ambient-canvas'), 'checkinGold');
   }
 
   function enterAct1() {
@@ -4554,6 +5535,7 @@ window.Acts1to3 = (function () {
     holdTargetCardId = null;
 
     $('scene-act1').classList.remove('alert-red');
+    if ($('act1-violation-badge')) $('act1-violation-badge').classList.add('hidden');
     $('paper-reveal-modal').classList.add('hidden');
     $('honest-modal').classList.add('hidden');
     $('hold-overlay').classList.add('hidden');
@@ -4568,6 +5550,10 @@ window.Acts1to3 = (function () {
 
     renderEnvelopes();
     window.App.showScene('scene-act1');
+    if (window.FxEngine) {
+      window.FxEngine.stop('checkinGold');
+      window.FxEngine.startAmbientGold($('act1-ambient-canvas'), 'act1Gold');
+    }
     // showScene 变为 flex 后再精确对齐一次（无过渡）
     const stage = $('envelope-stage');
     if (stage) {
@@ -4589,12 +5575,12 @@ window.Acts1to3 = (function () {
 
 
 /* ===== acts-4-5.js ===== */
-/* 《2027 · 不太正规的红包领取中心》金库失控与赔偿小票 */
+/* 《2027 · 不太正规的红包领取中心》V2.0 金库失控与赔偿小票 */
 window.Acts4to5 = (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const { CONFIG, AudioEngine: audio, MoneyUtil: money } = window;
+  const { CONFIG, AudioEngine: audio, MoneyUtil: money, FxEngine } = window;
   const random = (min, max) => min + Math.random() * (max - min);
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -4613,7 +5599,7 @@ window.Acts4to5 = (function () {
   ['smug', 'beg', 'surrender', 'deadpan'].forEach((key) => {
     preload(key, CONFIG.bossAvatars[key]);
   });
-  ['coin', 'bag', 'packet', 'diamond', 'crown', 'hourglass', 'bomb'].forEach((key) => {
+  ['coin', 'bag', 'packet', 'diamond', 'crown', 'hourglass', 'bomb', 'sparkles'].forEach((key) => {
     preload(key, CONFIG.propIcons[key]);
   });
 
@@ -4692,6 +5678,11 @@ window.Acts4to5 = (function () {
     shell.classList.remove('alarm');
     $('act4-hack').style.overflowY = 'auto';
     $('act4-hack').scrollTop = 0;
+    // 面板背景不透明，滤色叠加只提亮字符，不遮住输入框。
+    const matrix = $('hack-matrix-canvas');
+    matrix.style.zIndex = '3';
+    matrix.style.mixBlendMode = 'screen';
+    stage.disposeWith(FxEngine.startMatrixGold(matrix, 'matrixGold'));
 
     function react() {
       const [mood, message] = hackReaction(input.value);
@@ -4700,6 +5691,14 @@ window.Acts4to5 = (function () {
     }
     react();
     stage.on(input, 'input', react);
+    $('hack-quick-chips').querySelectorAll('[data-hack-preset]').forEach((chip) => {
+      stage.on(chip, 'click', () => {
+        if (input.readOnly) return;
+        input.value = chip.dataset.hackPreset;
+        audio.playTap();
+        react();
+      });
+    });
     stage.on(input, 'focus', () => {
       stage.after(260, () => {
         if (document.activeElement === input) {
@@ -4748,23 +5747,41 @@ window.Acts4to5 = (function () {
     window.gameState.slotCents = cents;
     const digits = String(cents).padStart(5, '0');
     const reels = Array.from($('slot-reels').querySelectorAll('.reel'));
-    const faces = reels.map((reel) => reel.querySelector('.reel-digit'));
+    const digitHeight = 58;
+    const initial = '08888';
+    const strips = reels.map((reel, i) => {
+      reel.classList.remove('spinning', 'bounce');
+      const strip = document.createElement('div');
+      strip.className = 'reel-strip';
+      strip.setAttribute('aria-hidden', 'true');
+      // 第二组数字让 9 → 0 跨越接缝时窗口始终填满。
+      for (let j = 0; j < 20; j++) {
+        const span = document.createElement('span');
+        span.textContent = String(j % 10);
+        strip.appendChild(span);
+      }
+      reel.replaceChildren(strip);
+      setPosition(strip, Number(initial[i]));
+      return strip;
+    });
+    function setPosition(strip, position) {
+      strip.style.transform = `translate3d(0, ${-position * digitHeight}px, 0)`;
+    }
+    const confetti = $('slot-confetti-canvas');
+    confetti.style.zIndex = '501'; // 盖过假结局弹窗的模糊遮罩。
     const lever = $('slot-lever');
     const button = $('btn-slot-spin');
     const tray = $('slot-leak-coins');
     const machine = $('slot-machine');
     let phase = 'ready';
     let stopped = 0;
+    let spinStart = 0;
+    let nextTick = 0;
     lever.disabled = button.disabled = false;
     lever.classList.remove('pulled');
     button.textContent = '拉下拉杆 / 点击开摇';
     machine.classList.remove('shake-lg');
     ['slot-fake-modal', 'slot-smoke', 'slot-leak-alert', 'slot-leak-boss'].forEach((id) => hidden(id, true));
-    reels.forEach((reel, i) => {
-      reel.classList.remove('spinning');
-      faces[i].textContent = '08888'[i];
-      faces[i].style.transform = '';
-    });
     tray.textContent = '';
     stage.disposeWith(() => { tray.textContent = ''; });
 
@@ -4792,8 +5809,9 @@ window.Acts4to5 = (function () {
       const i = stopped++;
       const last = stopped === reels.length;
       reels[i].classList.remove('spinning');
-      faces[i].style.transform = '';
-      faces[i].textContent = digits[i];
+      setPosition(strips[i], Number(digits[i]));
+      reels[i].classList.add('bounce');
+      stage.after(250, () => reels[i].classList.remove('bounce'));
       audio.playSlotStop(last);
       if (!last) {
         stage.after(i === 3 ? 520 : 175, stopNext);
@@ -4801,6 +5819,7 @@ window.Acts4to5 = (function () {
       }
       $('slot-fake-amount').textContent = money.formatYuan(cents);
       hidden('slot-fake-modal', false);
+      stage.disposeWith(FxEngine.confettiBurst(confetti, { count: 80, originY: 0.42, durationMs: 2200 }));
       audio.playFanfare();
       stage.after(1500, leak);
     }
@@ -4813,14 +5832,17 @@ window.Acts4to5 = (function () {
       stopNext();
     }
 
-    function roll() {
+    function roll(now) {
       if (stopped === reels.length) return;
-      for (let i = stopped; i < faces.length; i++) {
-        faces[i].textContent = String(Math.floor(Math.random() * 10));
-        faces[i].style.transform = 'translateY(' + random(-9, 9) + 'px)';
+      const elapsed = Math.max(0, now - spinStart) / 1000;
+      for (let i = stopped; i < strips.length; i++) {
+        setPosition(strips[i], (Number(initial[i]) + elapsed * (17 + i * 2.3)) % 10);
       }
-      audio.playSlotTick();
-      stage.after(65, roll);
+      if (now >= nextTick) {
+        audio.playSlotTick();
+        nextTick = now + 65;
+      }
+      stage.frame(roll);
     }
 
     function spin() {
@@ -4830,7 +5852,8 @@ window.Acts4to5 = (function () {
       lever.classList.add('pulled');
       button.textContent = '停止';
       reels.forEach((reel) => reel.classList.add('spinning'));
-      roll();
+      spinStart = performance.now();
+      roll(spinStart);
       stage.after(1800, stop);
     }
     stage.on(lever, 'click', spin);
@@ -4923,6 +5946,12 @@ window.Acts4to5 = (function () {
     const timer = $('grab-timer');
     const banner = $('grab-banner');
     const grab = $('act4-grab');
+    const comboBadge = $('grab-combo-badge');
+    const comboWindow = 1350;
+    let comboCount = 0;
+    let lastPickupTs = -Infinity;
+    let freezeUntil = 0;
+    hidden('grab-combo-badge', true);
     grab.classList.remove('double-mode');
     hidden('grab-double-badge', true);
     hidden('grab-cap-badge', true);
@@ -4930,7 +5959,8 @@ window.Acts4to5 = (function () {
     $('grab-boss-hits').textContent = '暴打老板 0 次';
     const hud = grab.querySelector('.grab-hud');
     hud.style.marginTop = gs.isReplayMode ? '42px' : '';
-    banner.style.marginTop = hud.style.marginTop;
+    // 连击、双倍、封顶同时出现时徽章可能换行，让横幅跟在最后一行下方。
+    Object.assign(banner.style, { position: 'relative', inset: 'auto', margin: '7px 16px 0' });
     const badges = grab.querySelector('.grab-badges');
     hud.style.pointerEvents = badges.style.pointerEvents = 'none';
 
@@ -4984,27 +6014,44 @@ window.Acts4to5 = (function () {
     }
 
     function burst(x, y, now, impact) {
-      if (impact) effects.push({ type: 'ring', x, y, start: now, duration: 320 });
-      for (let i = 0; i < 9; i++) {
-        const angle = TAU * i / 9;
-        const distance = random(24, 62);
+      if (impact) {
+        freezeUntil = now + 30;
+        effects.push({ type: 'ring', x, y, start: now, duration: 30 });
+      }
+      const count = impact ? pick([4, 5, 6]) : 3;
+      const rotation = random(0, TAU);
+      for (let i = 0; i < count; i++) {
+        const angle = rotation + TAU * i / count;
+        const distance = impact ? random(48, 89) : random(25, 44);
         effects.push({
           type: 'spark', x, y, dx: Math.cos(angle) * distance, dy: Math.sin(angle) * distance,
-          start: now, duration: random(280, 510),
+          size: impact ? 14 : 8, start: now, duration: random(220, 340),
         });
       }
     }
 
+    function pickupCombo(now) {
+      comboCount = now - lastPickupTs <= comboWindow ? comboCount + 1 : 1;
+      lastPickupTs = now;
+      audio.playCoinChime(comboCount);
+      hidden('grab-combo-badge', comboCount < 2);
+      if (comboCount < 2) return;
+      comboBadge.textContent = `COMBO x${comboCount}!`;
+      comboBadge.style.animation = 'none';
+      void comboBadge.offsetWidth;
+      comboBadge.style.animation = '';
+    }
+
     function collect(item, now) {
       const { x, y, kind } = item;
-      burst(x, y, now, false);
       if (kind === 'smoke') {
         effects.push({ type: 'smoke', x, y, start: now, duration: 1200 });
         floatText('咳咳！黑烟遮眼！', x, y, now, '#fff');
         audio.playTauntPop();
         return;
       }
-      audio.playCoinChime(1 + Math.floor(ratio() * 10));
+      pickupCombo(now);
+      burst(x, y, now, false);
       if (kind === 'crown') {
         crownUntil = now + 3000;
         floatText('皇冠双倍 3 秒！', x, y, now);
@@ -5039,14 +6086,14 @@ window.Acts4to5 = (function () {
       nextBoss = now + (ratio() >= 0.75 ? random(1300, 1750) : random(2000, 3000));
     }
 
-    function slap(now) {
+    function slap(now, tapX, tapY) {
       const { x, y } = boss;
       boss.hp--;
       gs.bossHitCount++;
       $('grab-boss-hits').textContent = '暴打老板 ' + gs.bossHitCount + ' 次';
       audio.playBossSlap();
       window.haptic(25);
-      burst(x, y, now, true);
+      burst(tapX, tapY, now, true);
       floatText(pick(taunts), x, y - 22 - (3 - boss.hp) * 16, now, '#fff6db', 14);
       if (boss.hp > 0) return;
       gs.bossKnockoutCount++;
@@ -5070,7 +6117,7 @@ window.Acts4to5 = (function () {
       const y = (event.clientY - rect.top) * view.h / rect.height;
       const distance = (obj) => Math.hypot(obj.x - x, obj.y - y);
       if (boss && !boss.knocked && distance(boss) <= boss.r + 18) {
-        slap(now);
+        slap(now, x, y);
         return;
       }
       // 重叠时优先点中离指尖最近的一个，一次触碰只结算一次。
@@ -5086,6 +6133,65 @@ window.Acts4to5 = (function () {
       if (index !== -1) collect(items.splice(index, 1)[0], now);
     });
 
+    function drawTether(now) {
+      let target = null;
+      let nearest = Infinity;
+      for (const item of items) {
+        if (item.kind !== 'coin' && item.kind !== 'bag' && item.kind !== 'packet') continue;
+        if (item.y < 0 || item.y > view.h || item.x < 0 || item.x > view.w) continue;
+        const d = (item.x - boss.x) ** 2 + (item.y - boss.y) ** 2;
+        if (d < nearest) {
+          target = item;
+          nearest = d;
+        }
+      }
+      if (!target) return;
+      ctx.save();
+      ctx.strokeStyle = '#ffdf69';
+      ctx.globalAlpha = 0.74 + 0.24 * Math.sin(now / 85);
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = now / 28;
+      ctx.beginPath();
+      ctx.moveTo(boss.x, boss.y);
+      ctx.lineTo(target.x, target.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '900 13px ' + sans;
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#49101b';
+      ctx.lineWidth = 4;
+      ctx.fillStyle = '#ffe789';
+      const x = clamp(boss.x, 36, view.w - 36);
+      ctx.strokeText('想偷回去!', x, boss.y - 45);
+      ctx.fillText('想偷回去!', x, boss.y - 45);
+      ctx.restore();
+    }
+
+    function drawSpeedlines(now) {
+      const cx = view.w / 2;
+      const cy = view.h / 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = '#ffdf74';
+      for (let i = 0; i < 64; i++) {
+        const angle = i * TAU / 64 + now * 0.00032;
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        // 求射线与矩形边缘的交点，横竖屏都保留清晰的中央游戏区。
+        const edge = Math.min(cx / Math.abs(dx), cy / Math.abs(dy));
+        const tip = edge * (0.75 + 0.12 * Math.sin(i * 13 + now / 120));
+        const width = 1.4 + i % 4;
+        ctx.globalAlpha = 0.12 + (i % 5) * 0.046;
+        ctx.beginPath();
+        ctx.moveTo(dx * tip, dy * tip);
+        ctx.lineTo(dx * (edge + 5) - dy * width, dy * (edge + 5) + dx * width);
+        ctx.lineTo(dx * (edge + 5) + dy * width, dy * (edge + 5) - dx * width);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function drawBoss(now) {
       const age = now - boss.start;
       if (age >= (boss.knocked ? 480 : 1460)) {
@@ -5098,6 +6204,9 @@ window.Acts4to5 = (function () {
       // 移动过程中的触碰也按实际绘制位置判定。
       boss.x = boss.targetX + (vertical ? 0 : direction * 92 * slide);
       boss.y = boss.targetY - (vertical ? (boss.targetY + 50) * slide : 0);
+      if (!boss.knocked && boss.hp === 3 && boss.x >= 0 && boss.x <= view.w && boss.y > 0) {
+        drawTether(now);
+      }
       ctx.save();
       ctx.translate(boss.x, boss.y);
       ctx.rotate(boss.knocked ? direction * slide * TAU : Math.sin(age / 135) * 0.09);
@@ -5123,16 +6232,22 @@ window.Acts4to5 = (function () {
         ctx.save();
         ctx.globalAlpha = Math.min(1, (1 - p) * 2);
         if (e.type === 'spark') {
-          ctx.translate(e.x + e.dx * p, e.y + e.dy * p);
-          ctx.rotate(4 * p);
-          ctx.fillStyle = '#fff1a3';
-          ctx.fillRect(-4, -1, 8, 2);
-          ctx.fillRect(-1, -4, 2, 8);
+          const travel = 1 - (1 - p) ** 3;
+          ctx.translate(e.x + e.dx * travel, e.y + e.dy * travel);
+          ctx.rotate(2 * p);
+          if (ready(sprites.sparkles)) {
+            sprite(ctx, 'sparkles', e.size);
+          } else {
+            ctx.fillStyle = '#fff1a3';
+            ctx.fillRect(-5, -1, 10, 2);
+            ctx.fillRect(-1, -5, 2, 10);
+          }
         } else if (e.type === 'ring') {
+          glow(ctx, e.x, e.y, 74, '#fffbd1');
           ctx.strokeStyle = '#fff5b0';
-          ctx.lineWidth = 5 * (1 - p);
+          ctx.lineWidth = 6 - 3 * p;
           ctx.beginPath();
-          ctx.arc(e.x, e.y, 24 + 48 * p, 0, TAU);
+          ctx.arc(e.x, e.y, 22 + 30 * p, 0, TAU);
           ctx.stroke();
         } else if (e.type === 'smoke') {
           for (let j = 0; j < 6; j++) {
@@ -5160,7 +6275,10 @@ window.Acts4to5 = (function () {
     function tick() {
       // 倒计时按真实经过时间结算，只有物理积分限制步长。
       const now = performance.now();
-      const dt = clamp((now - previous) / 1000, 0, 0.05);
+      // 打击停顿只冻结滚动物体和老板，倒计时、连击窗口和特效继续走时。
+      const paused = Math.max(0, Math.min(now, freezeUntil) - Math.max(previous, freezeUntil - 30));
+      if (boss) boss.start += paused;
+      const dt = clamp((now - previous - paused) / 1000, 0, 0.05);
       previous = now;
       remainingMs = Math.max(0, deadline - now);
       timer.textContent = (Math.ceil(remainingMs / 10) / 100).toFixed(2) + 's';
@@ -5169,12 +6287,17 @@ window.Acts4to5 = (function () {
         return;
       }
       checkDouble(now);
+      if (comboCount && now - lastPickupTs > comboWindow) {
+        comboCount = 0;
+        hidden('grab-combo-badge', true);
+      }
       if (bannerUntil && now >= bannerUntil) {
         hidden('grab-banner', true);
         bannerUntil = 0;
       }
       const { w, h } = view;
       ctx.clearRect(0, 0, w, h);
+      if (doubleMode) drawSpeedlines(now);
       if (now >= nextSpawn) {
         launch(chooseItem(ratio(), extensions), w / 2, 92, random(-0.46, 0.46) * w, random(-215, -95));
         nextSpawn = now + (doubleMode ? 85 : 170);
@@ -5229,30 +6352,77 @@ window.Acts4to5 = (function () {
   function fireworks(stage) {
     const view = surface(stage, 'fireworks-canvas');
     const { ctx } = view;
+    const rockets = [];
     const sparks = [];
+    const colors = ['#ff4263', '#ffdf98', '#83ffdc'];
     let next = 0;
     let last = performance.now();
+    let volley = 0;
+
+    function launchVolley(now, w, h) {
+      const count = volley % 3 === 2 ? 3 : 2;
+      for (let i = 0; i < count; i++) {
+        const left = (volley + i) % 2 === 0;
+        const inset = w * random(0.05, 0.15);
+        rockets.push({
+          x: left ? inset : w - inset, drift: (left ? -1 : 1) * w * 0.08,
+          y: h * (i === 2 ? random(0.35, 0.55) : random(0.07, 0.32)),
+          start: now + i * 280, duration: random(760, 1020), color: colors[(volley + i) % 3],
+        });
+      }
+      volley++;
+      next = now + random(1850, 2550);
+    }
+
+    function ring(x, y, color, count, speed, crackle = false) {
+      const rotation = random(0, TAU);
+      for (let i = 0; i < count; i++) {
+        const angle = rotation + TAU * i / count;
+        const v = speed * random(0.92, 1.08);
+        sparks.push({
+          x, y, color, vx: Math.cos(angle) * v, vy: Math.sin(angle) * v,
+          life: crackle ? random(0.18, 0.39) : random(1, 1.55),
+          phase: random(0, TAU), crackle, split: !crackle && i % 8 === 0,
+        });
+      }
+    }
+
+    function drawRockets(now, h) {
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        const p = (now - r.start) / r.duration;
+        if (p < 0) continue;
+        if (p >= 1) {
+          rockets.splice(i, 1);
+          const speed = clamp(view.w * 0.42, 115, 205);
+          ring(r.x, r.y, r.color, 42, speed);
+          ring(r.x, r.y, '#ffefbd', 24, speed * 0.56);
+          glow(ctx, r.x, r.y, 45, '#fff6ce');
+          continue;
+        }
+        // 抛物线升空，沿同一轨迹回采拖尾。
+        for (let j = 12; j >= 0; j--) {
+          const t = p - j * 0.012;
+          if (t < 0) continue;
+          const x = r.x - r.drift * (1 - t);
+          const y = r.y + (h - r.y) * (1 - t) ** 2;
+          ctx.globalAlpha = (1 - j / 13) ** 2;
+          if (!j) glow(ctx, x, y, 11, '#ffc057');
+          circle(ctx, x, y, 2.2 - j * 0.12, j ? '#ffbe54' : '#fffbe3');
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
 
     function draw(now) {
       const dt = clamp((now - last) / 1000, 0, 0.05);
       last = now;
       const { w, h } = view;
       ctx.clearRect(0, 0, w, h);
-      if (now >= next) {
-        const x = w * pick([random(0.03, 0.24), random(0.76, 0.97)]);
-        const y = h * random(0.04, 0.65);
-        const color = pick(['#ffb893', '#ffe689', '#95ddff', '#ff93af', '#dab4ff']);
-        for (let i = 0; i < 42; i++) {
-          const angle = TAU * i / 42;
-          const speed = random(42, 136);
-          sparks.push({
-            x, y, color, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-            life: random(0.85, 1.65),
-          });
-        }
-        next = now + random(720, 1450);
-      }
-      ctx.lineWidth = 1.7;
+      if (now >= next) launchVolley(now, w, h);
+      ctx.globalCompositeOperation = 'lighter';
+      drawRockets(now, h);
+      const drag = Math.exp(-1.32 * dt);
       ctx.lineCap = 'round';
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
@@ -5261,15 +6431,27 @@ window.Acts4to5 = (function () {
           sparks.splice(i, 1);
           continue;
         }
-        s.vy += 52 * dt;
+        s.vx *= drag;
+        s.vy = s.vy * drag + 64 * dt;
         s.x += s.vx * dt;
         s.y += s.vy * dt;
-        ctx.globalAlpha = Math.min(0.85, s.life);
+        if (s.split && s.life < 0.48) {
+          s.split = false;
+          ring(s.x, s.y, '#fff4c7', 5, 38, true);
+        }
+        const twinkle = 0.75 + 0.25 * Math.sin(now * 0.026 + s.phase);
+        ctx.globalAlpha = Math.min(1, s.life * 2.8) * twinkle;
+        ctx.lineWidth = s.crackle ? 1 : 1.8;
         ctx.strokeStyle = s.color;
         ctx.beginPath();
         ctx.moveTo(s.x, s.y);
-        ctx.lineTo(s.x - s.vx * 0.065, s.y - s.vy * 0.065);
+        ctx.lineTo(s.x - s.vx * 0.045, s.y - s.vy * 0.045);
         ctx.stroke();
+        if (twinkle > 0.88) {
+          ctx.fillStyle = '#fffbe6';
+          ctx.fillRect(s.x - 2, s.y - 0.5, 4, 1);
+          ctx.fillRect(s.x - 0.5, s.y - 2, 1, 4);
+        }
       }
       ctx.globalAlpha = 1;
       stage.frame(draw);
@@ -5306,39 +6488,45 @@ window.Acts4to5 = (function () {
   function renderReceipt(fields, avatar) {
     const canvas = document.createElement('canvas');
     canvas.width = 750;
-    canvas.height = 1160;
+    canvas.height = 1240;
     const ctx = canvas.getContext('2d');
     const ink = '#2d201a';
     const muted = '#735e50';
     const red = '#a31328';
     const mono = 'Consolas, "Courier New", monospace';
-    const frame = ctx.createLinearGradient(0, 0, 750, 1160);
+    const frame = ctx.createLinearGradient(0, 0, 750, canvas.height);
     frame.addColorStop(0, '#192e54');
     frame.addColorStop(1, '#070e21');
     ctx.fillStyle = frame;
-    ctx.fillRect(0, 0, 750, 1160);
+    ctx.fillRect(0, 0, 750, canvas.height);
     ctx.strokeStyle = '#967a4a';
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(16, 16, 718, 1128);
+    ctx.strokeRect(16, 16, 718, canvas.height - 32);
     ctx.save();
     ctx.shadowColor = 'rgba(0,0,0,.55)';
     ctx.shadowBlur = 20;
     ctx.shadowOffsetY = 8;
-    ctx.fillStyle = '#fff8ea';
+    const paper = '#fff8ea';
+    ctx.fillStyle = paper;
     ctx.beginPath();
     ctx.moveTo(39, 38);
     for (let x = 39; x < 711; x += 24) {
       ctx.lineTo(x + 12, 49);
       ctx.lineTo(x + 24, 38);
     }
-    ctx.lineTo(711, 1122);
+    ctx.lineTo(711, 1202);
     for (let x = 711; x > 39; x -= 24) {
-      ctx.lineTo(x - 12, 1111);
-      ctx.lineTo(x - 24, 1122);
+      ctx.lineTo(x - 12, 1191);
+      ctx.lineTo(x - 24, 1202);
     }
     ctx.closePath();
     ctx.fill();
     ctx.restore();
+
+    ctx.fillStyle = 'rgba(157,99,46,0.095)';
+    for (let i = 0; i < 12500; i++) {
+      ctx.fillRect(random(40, 709), random(49, 1189), random(0.5, 1.8), random(0.5, 1.3));
+    }
 
     function text(value, x, y, size, color = ink, weight = 500, align = 'left', width = 598, font = sans) {
       ctx.fillStyle = color;
@@ -5359,17 +6547,19 @@ window.Acts4to5 = (function () {
       ctx.restore();
     }
 
-    function wrap(value, x, y, width, size, lineHeight, maxLines) {
+    function wrap(value, x, y, width, size, lineHeight, maxLines, separator = '') {
+      const parts = separator ? value.split(separator) : Array.from(String(value));
       let lines;
       do {
         ctx.font = '500 ' + size + 'px ' + sans;
         lines = [''];
-        for (const char of String(value)) {
+        for (const part of parts) {
           const line = lines[lines.length - 1];
-          if (char === '\n' || ctx.measureText(line + char).width > width) {
-            lines.push(char === '\n' ? '' : char);
+          const candidate = line ? line + separator + part : part;
+          if (part === '\n' || ctx.measureText(candidate).width > width) {
+            lines.push(part === '\n' ? '' : part);
           } else {
-            lines[lines.length - 1] += char;
+            lines[lines.length - 1] = candidate;
           }
         }
         if (lines.length <= maxLines || size <= 16) break;
@@ -5379,7 +6569,8 @@ window.Acts4to5 = (function () {
         lines.length = maxLines;
         lines[maxLines - 1] += '…';
       }
-      lines.forEach((line, i) => text(line, x, y + i * lineHeight, size, ink, 500, 'left', width));
+      const top = y + (maxLines - lines.length) * lineHeight / 2;
+      lines.forEach((line, i) => text(line, x, top + i * lineHeight, size, ink, 500, 'left', width));
     }
 
     text('2027 年度黑心老板 · 强制赔偿清单', 375, 116, 36, ink, 900, 'center');
@@ -5404,36 +6595,62 @@ window.Acts4to5 = (function () {
     text(fields.total, 674, 562, 58, red, 900, 'right', 345, mono);
     ctx.fillStyle = '#f2e8d5';
     ctx.fillRect(76, 598, 598, 136);
-    wrap(fields.stats, 94, 635, 562, 22, 35, 3);
+    wrap(fields.stats, 94, 639, 562, 22, 35, 3, ' · ');
     ctx.save();
     ctx.fillStyle = '#fff0ec';
-    ctx.fillRect(76, 759, 598, 79);
+    ctx.fillRect(76, 759, 598, 142);
     ctx.strokeStyle = red;
     ctx.lineWidth = 2;
     ctx.setLineDash([9, 6]);
-    ctx.strokeRect(76, 759, 598, 79);
+    ctx.strokeRect(76, 759, 598, 142);
     ctx.restore();
-    text('凭据防伪暗码', 115, 808, 24, red, 700);
-    text(fields.code, 633, 811, 38, red, 900, 'right', 318, mono);
+    text('凭据防伪暗码', 110, 805, 24, red, 700);
+    text(fields.code, 640, 809, 38, red, 900, 'right', 318, mono);
+    FxEngine.drawBarcodeCanvas(ctx, fields.code, 110, 828, 530, 52);
 
-    if (ready(avatar)) ctx.drawImage(avatar, 75, 861, 96, 96);
-    wrap(fields.ps, 186, 888, 313, 22, 33, 5);
+    const hasAvatar = ready(avatar);
+    if (hasAvatar) ctx.drawImage(avatar, 74, 964, 90, 90);
+    wrap(fields.ps, hasAvatar ? 175 : 76, 963, hasAvatar ? 290 : 389, 22, 33, 5);
+
+    // 印章独占右侧 200px，环形文字与中心判词分开排印。
+    const stampInk = '#bc1827';
     ctx.save();
-    ctx.translate(594, 942);
-    ctx.rotate(-0.28);
-    ctx.strokeStyle = '#c41a28';
-    ctx.globalAlpha = 0.92;
-    [78, 69].forEach((r, i) => {
-      ctx.lineWidth = i ? 2 : 6;
+    ctx.translate(577, 1021);
+    ctx.rotate(-0.22);
+    ctx.strokeStyle = stampInk;
+    ctx.globalAlpha = 0.91;
+    [94, 63].forEach((r, i) => {
+      ctx.lineWidth = i ? 2.5 : 6;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, TAU);
       ctx.stroke();
     });
-    text('老板已', 0, -6, 26, '#c41a28', 900, 'center');
-    text('无力回天', 0, 30, 26, '#c41a28', 900, 'center');
+    const legend = '2027 强制执行专用章';
+    ctx.textBaseline = 'middle';
+    Array.from(legend).forEach((char, i) => {
+      ctx.save();
+      ctx.rotate((i / (legend.length - 1) - 0.5) * 3.04);
+      text(char, 0, -78, 18, stampInk, 900, 'center');
+      ctx.restore();
+    });
+    text('老板已', 0, -16, 24, stampInk, 900, 'center');
+    text('无力回天', 0, 15, 24, stampInk, 900, 'center');
+    for (let i = -1; i <= 1; i++) {
+      ctx.save();
+      ctx.rotate(i * 0.48);
+      text('★', 0, 78, i ? 14 : 22, stampInk, 900, 'center');
+      ctx.restore();
+    }
+    // 局部露出纸色，保留防伪条纹和附言的完整性。
+    ctx.globalAlpha = 0.84;
+    for (let i = 0; i < 850; i++) {
+      const a = random(0, TAU);
+      const r = 97 * Math.sqrt(Math.random());
+      circle(ctx, Math.cos(a) * r, Math.sin(a) * r, random(0.35, 1.15), paper);
+    }
     ctx.restore();
-    rule(1044);
-    text(fields.time, 674, 1084, 22, muted, 500, 'right', 550, mono);
+    rule(1140);
+    text(fields.time, 674, 1176, 22, muted, 500, 'right', 550, mono);
     return canvas.toDataURL('image/png');
   }
 
@@ -5494,6 +6711,7 @@ window.Acts4to5 = (function () {
     const stage = begin('scene-act5');
     const fields = receiptFields(receipt);
     Object.keys(fields).forEach((key) => { $('rcp-' + key).textContent = fields[key]; });
+    $('rcp-barcode').innerHTML = FxEngine.renderBarcodeSvg(receipt.receiptCode);
     hidden('locked-revisit-banner', options.isRevisit !== true);
     const scroll = document.querySelector('.act5-scroll');
     // 防止小屏 flex 布局把打印纸压扁并裁掉下半张。
@@ -5518,12 +6736,16 @@ window.Acts4to5 = (function () {
     if (options.animatePrint && !options.isRevisit) {
       stamp.style.transition = '';
       audio.playPrinterBuzz(1650);
+      stage.disposeWith(() => audio.stopPrinterBuzz());
       stage.frame(() => {
         paper.classList.add('printed');
         fireworks(stage);
       });
       stage.after(1700, () => {
         stamp.classList.add('slammed');
+        stage.disposeWith(FxEngine.confettiBurst($('act5-confetti-canvas'), {
+          count: 95, originY: 0.32, durationMs: 2800,
+        }));
         audio.playStampSlam();
         window.haptic([40, 25, 50]);
       });
@@ -5558,12 +6780,14 @@ window.App = (function () {
       current.dispatchEvent(new Event('sceneleave'));
       if (current !== next) current.classList.remove('active');
     }
+    if (window.FxEngine) window.FxEngine.stopAll();
     audio.stopHeartbeatAbrupt();
     audio.stopPrinterBuzz();
     $('global-toast').classList.remove('show');
     next.classList.add('active');
     const gs = window.gameState;
     $('replay-banner').classList.toggle('hidden', !gs.isReplayMode);
+    $('app').classList.toggle('has-replay-banner', Boolean(gs.isReplayMode));
     if (sceneId === 'scene-act5' && !gs.isReplayMode && gs.receiptCode) {
       // 禁用本地存储时，当前页面内仍能查看首轮凭证。
       sessionReceipt = { ...gs };
