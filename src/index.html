@@ -710,12 +710,12 @@
         </div>
       </div>
 
-      <!-- 阶段 3：10 秒疯狂抢钱 -->
+      <!-- 阶段 3：高难抢救（最多 3 次机会 · 惩罚重开） -->
       <div id="act4-grab" class="act4-subview">
         <div class="grab-hud">
           <div class="grab-stat">
             <span class="grab-stat-label">剩余时间</span>
-            <span id="grab-timer" class="grab-timer">14.00s</span>
+            <span id="grab-timer" class="grab-timer">11.00s</span>
           </div>
           <div class="grab-stat grab-stat-right">
             <span class="grab-stat-label">当前总额</span>
@@ -727,6 +727,7 @@
           <span id="grab-double-badge" class="grab-badge double hidden">👑 全场双倍 2x！</span>
           <span id="grab-cap-badge" class="grab-badge cap hidden">🏦 金库已搬空！</span>
           <span id="grab-combo-badge" class="grab-badge combo hidden">COMBO x2</span>
+          <span id="grab-attempt-badge" class="grab-badge attempt">第 1/3 次 · 标准难度</span>
           <span id="grab-boss-hits" class="grab-badge hits">暴打老板 0 次</span>
         </div>
 
@@ -739,11 +740,32 @@
         <!-- 3-2-1 开抢准备倒计时层 -->
         <div id="grab-ready-overlay" class="grab-ready-overlay hidden" aria-live="assertive">
           <div id="grab-ready-text" class="grab-ready-text">3</div>
-          <div class="grab-ready-sub">金库漏钱啦！准备好手速！</div>
+          <div id="grab-ready-sub" class="grab-ready-sub">金库漏钱啦！准备好手速！</div>
+        </div>
+
+        <!-- 本轮抢救结算与惩罚重开弹窗 -->
+        <div id="grab-settle-modal" class="modal-backdrop hidden" role="dialog" aria-label="本轮抢钱结算">
+          <div class="dialog-card grab-settle-card">
+            <div id="grab-settle-tag" class="grab-settle-tag">第 1 / 3 次抢救结束</div>
+            <div class="grab-settle-boss">
+              <img id="grab-settle-boss-img" class="boss-avatar-img" data-mood="smug" alt="老板" />
+              <div id="grab-settle-bubble" class="speech-bubble compact"></div>
+            </div>
+            <div class="grab-settle-summary">
+              <div class="settle-row"><span>本轮抢救资金</span><strong id="grab-settle-grab">¥0.00</strong></div>
+              <div class="settle-row hidden" id="grab-settle-fee-row"><span>累计重开手续费</span><strong id="grab-settle-fee" class="text-danger">-¥0.00</strong></div>
+              <div class="settle-row total"><span>当前预计实得总额</span><strong id="grab-settle-total">¥88.00</strong></div>
+            </div>
+            <div id="grab-retry-warning" class="grab-retry-warning"></div>
+            <div class="dialog-actions">
+              <button id="btn-grab-settle-accept" type="button" class="btn-gold-primary">见好就收，打印赔偿小票</button>
+              <button id="btn-grab-settle-retry" type="button" class="btn-crimson-primary">不服！接受惩罚再来一次</button>
+            </div>
+          </div>
         </div>
 
         <!-- 底部轻提示 -->
-        <div class="grab-hint">狂点金币红包捡钱 · 老板冒头连点 3 下暴打爆金！</div>
+        <div class="grab-hint">避开炸弹和红光 · 点金币抢钱 · 连拍老板爆金！</div>
       </div>
     </section>
 
@@ -786,6 +808,7 @@
                   <tr><td>金库老虎机保底金额</td><td class="num" id="rcp-slot">¥78.00</td></tr>
                   <tr><td>金库失控期间抢救资金</td><td class="num" id="rcp-grab">¥0.00</td></tr>
                   <tr><td>老板作弊精神损失赔偿</td><td class="num" id="rcp-comp">¥10.00</td></tr>
+                  <tr id="rcp-penalty-row" class="hidden"><td>不服重开惩罚手续费</td><td class="num text-danger" id="rcp-penalty">-¥0.00</td></tr>
                   <tr><td>老板上诉与反悔申请</td><td class="num text-danger">驳回</td></tr>
                 </tbody>
               </table>

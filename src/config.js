@@ -77,8 +77,8 @@ window.CONFIG = {
       ? location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '')
       : '') || '/';
     return {
-      lockedReceipt: `redpacket_2027_locked_receipt_v41::${scope}`,
-      nickname: `redpacket_2027_her_name_v41::${scope}`,
+      lockedReceipt: `redpacket_2027_locked_receipt_v42::${scope}`,
+      nickname: `redpacket_2027_her_name_v42::${scope}`,
     };
   })(),
 };
@@ -211,6 +211,8 @@ window.createFreshGameState = function createFreshGameState(isReplayMode = false
     slotCents: 0,
     grabCents: 0,
     compCents: budget.comp,
+    grabAttempts: 1,
+    retryPenaltyCents: 0,
     totalCents: 0,
     receiptCode: '',
     timestamp: '',

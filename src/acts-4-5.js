@@ -1,4 +1,4 @@
-/* 《2027 · 不太正规的红包领取中心》V4.0 Risk & Story Edition · 金库失控与赔偿小票 */
+/* 《2027 · 不太正规的红包领取中心》V4.2 · 金库失控与赔偿小票 */
 window.Acts4to5 = (function () {
   'use strict';
 
@@ -393,31 +393,74 @@ window.Acts4to5 = (function () {
     }
   }
 
-  const amounts = { coin: 50, bag: 100, packet: 200, diamond: 300 };
+  const ATTEMPT_CONFIGS = {
+    1: {
+      label: '标准难度', badgeClass: '', durationMs: 11000,
+      feeAddCents: 0, cumulativeFeeCents: 0,
+      readySub: '第 1 次机会：避开炸弹和红光，冲刺 ¥30 上限！',
+      amounts: { coin: 25, bag: 60, packet: 120, diamond: 200 },
+      gravity: 1040, spawnMs: 215, doubleSpawnMs: 130,
+      hitPad: 11, coinR: 21, otherR: 24,
+      bombProb: 0.16, bombPenalty: 200,
+      maxExtensions: 1, extMs: 800, crownMs: 2200,
+      sweeps: [8200, 3800], sweepMs: 2000, beamHalfW: 44, sweepPenalty: 150,
+      bossInterval: [1600, 2300], bossHp: 3, aimMs: 800, bossDropCoins: 3, doubleThresholdMs: 2500,
+    },
+    2: {
+      label: '加压电网', badgeClass: 'lv2', durationMs: 10000,
+      feeAddCents: 250, cumulativeFeeCents: 250,
+      readySub: '第 2 次机会（已扣 ¥2.50 手续费）：炸弹更密、下落更快！',
+      amounts: { coin: 25, bag: 65, packet: 135, diamond: 220 },
+      gravity: 1220, spawnMs: 195, doubleSpawnMs: 120,
+      hitPad: 10, coinR: 20, otherR: 23,
+      bombProb: 0.21, bombPenalty: 250,
+      maxExtensions: 1, extMs: 700, crownMs: 2000,
+      sweeps: [7600, 3600], sweepMs: 1800, beamHalfW: 48, sweepPenalty: 200,
+      bossInterval: [1300, 1900], bossHp: 4, aimMs: 680, bossDropCoins: 3, doubleThresholdMs: 2200,
+    },
+    3: {
+      label: '终极熔断', badgeClass: 'lv3', durationMs: 9500,
+      feeAddCents: 350, cumulativeFeeCents: 600,
+      readySub: '最后 1 次机会（累计扣 ¥6.00）：三重红光扫射，生死由命！',
+      amounts: { coin: 30, bag: 70, packet: 150, diamond: 250 },
+      gravity: 1380, spawnMs: 180, doubleSpawnMs: 110,
+      hitPad: 9, coinR: 19, otherR: 22,
+      bombProb: 0.26, bombPenalty: 300,
+      maxExtensions: 0, extMs: 0, crownMs: 1800,
+      sweeps: [7500, 4800, 2200], sweepMs: 1650, beamHalfW: 52, sweepPenalty: 250,
+      bossInterval: [1100, 1600], bossHp: 4, aimMs: 580, bossDropCoins: 4, doubleThresholdMs: 2000,
+    },
+  };
   const taunts = [
     '别打了别打了，给你还不行吗！',
     '我明天早饭钱都快被你打出来了！',
     '怎么连掉地上的硬币都不放过啊！',
   ];
 
-  function chooseItem(ratio, extensions) {
-    const n = Math.random();
-    if (n < 0.05) return 'smoke';
-    if (n < 0.10 && extensions < 2) return 'hourglass';
-    if (n < 0.15) return 'crown';
-    if (ratio < 0.75) {
-      if (n < 0.23) return 'diamond';
-      if (n < 0.40) return 'packet';
-      if (n < 0.67) return 'bag';
+  function chooseItem(ratio, extensions, cfg) {
+    let n = Math.random() - cfg.bombProb;
+    if (n < 0) return 'smoke';
+    if (extensions < cfg.maxExtensions) {
+      if (n < 0.04) return 'hourglass';
+      n -= 0.04;
+    }
+    if (n < 0.04) return 'crown';
+    n -= 0.04;
+    if (ratio < 0.72) {
+      if (n < 0.05) return 'diamond';
+      if (n < 0.16) return 'packet';
+      if (n < 0.42) return 'bag';
     } else if (ratio < 0.95) {
-      if (n < 0.16) return 'diamond';
-      if (n < 0.19) return 'packet';
-      if (n < 0.40) return 'bag';
+      if (n < 0.02) return 'diamond';
+      if (n < 0.07) return 'packet';
+      if (n < 0.23) return 'bag';
     }
     return 'coin';
   }
 
-  function enterGrabStage() {
+  function enterGrabStage(attempt = 1, carry = null) {
+    const safeAttempt = clamp(Math.floor(Number(attempt) || 1), 1, 3);
+    const cfg = ATTEMPT_CONFIGS[safeAttempt];
     const stage = begin('scene-act4', 'act4-grab');
     const view = surface(stage, 'grab-canvas');
     const { ctx, canvas } = view;
@@ -426,10 +469,18 @@ window.Acts4to5 = (function () {
     const gs = window.gameState;
     const budget = money.getBudgetCents();
     const grabCap = budget.grabCap;
+    const baseCaughtCount = carry && typeof carry.baseCaughtCount === 'number' ? carry.baseCaughtCount : (gs.caughtCount || 0);
     Object.assign(gs, {
       grabCents: 0, compCents: budget.comp, bossHitCount: 0, bossKnockoutCount: 0, luckPoints: 0,
-      bombHitCount: 0, caughtCount: gs.caughtCount || 0,
+      bombHitCount: 0, caughtCount: baseCaughtCount, grabAttempts: safeAttempt, retryPenaltyCents: cfg.cumulativeFeeCents,
     });
+    let roundEnded = false;
+    hidden('grab-settle-modal', true);
+    const attemptBadge = $('grab-attempt-badge');
+    attemptBadge.textContent = `第 ${safeAttempt}/3 次 · ${cfg.label}`;
+    attemptBadge.className = 'grab-badge attempt';
+    if (cfg.badgeClass) attemptBadge.classList.add(cfg.badgeClass);
+    $('grab-ready-sub').textContent = cfg.readySub;
     const timer = $('grab-timer');
     const banner = $('grab-banner');
     const grab = $('act4-grab');
@@ -470,23 +521,20 @@ window.Acts4to5 = (function () {
     let bannerUntil = 0;
     const capMessage = '金库已被搬空！老板宣布破产！剩余金币已自动兑换为 2027 年度好运值。';
     const sweepMessage = '⚠️ 警报：红外探照灯扫过！避开红光区域！';
-    const sweepMs = 2400;
-    const beamHalfW = 44;
-    let sweepStarted = false;
+    const { sweepMs, beamHalfW } = cfg;
+    let sweepIdx = 0;
     let sweepUntil = 0;
     let beamX = 0;
     let flashUntil = 0;
     let flashColor;
     let extensions = 0;
-    const roundMs = 14000;
-    const aimMs = 1100;
     const reelMs = 240;
     let previous, nextSpawn, nextBoss;
     let deadline = 0;
     const ratio = () => grabCap > 0 ? gs.grabCents / grabCap : 1;
 
     function updateTotal() {
-      $('grab-total').textContent = money.formatYuan(gs.slotCents + gs.grabCents + gs.compCents);
+      $('grab-total').textContent = money.formatYuan(Math.max(0, gs.slotCents + gs.grabCents + gs.compCents - gs.retryPenaltyCents));
     }
 
     function announce(text, now, duration = 1750) {
@@ -502,8 +550,8 @@ window.Acts4to5 = (function () {
     }
 
     function startSweep(now, remainingMs) {
-      if (!sweepStarted && remainingMs <= 7500) {
-        sweepStarted = true;
+      if (sweepIdx < cfg.sweeps.length && remainingMs <= cfg.sweeps[sweepIdx] && now >= sweepUntil) {
+        sweepIdx++;
         announce(sweepMessage, now, sweepMs);
         sweepUntil = now + sweepMs;
         audio.playSpotlightAlarm();
@@ -533,16 +581,16 @@ window.Acts4to5 = (function () {
     }
 
     function checkDouble(now) {
-      if (doubleMode || (gs.bossKnockoutCount < 3 && deadline - now > 4000)) return;
+      if (doubleMode || (gs.bossKnockoutCount < 3 && deadline - now > cfg.doubleThresholdMs)) return;
       doubleMode = true;
       grab.classList.add('double-mode');
       hidden('grab-double-badge', false);
-      announce('“行行行别打了！我认栽，最后 4 秒金库总闸给你拉满——全场双倍！”', now);
+      announce('“行行行别打了！最后总闸给你拉满——全场双倍！”', now);
       audio.playDoubleMode();
     }
 
     function launch(kind, x, y, vx, vy) {
-      const r = kind === 'coin' ? 25 : 29;
+      const r = kind === 'coin' ? cfg.coinR : cfg.otherR;
       items.push({
         kind, x, y: clamp(y, itemTopY(r), view.h - r), vx, vy, r,
         angle: random(-0.3, 0.3), spin: random(-1.8, 1.8),
@@ -602,7 +650,7 @@ window.Acts4to5 = (function () {
       if (boss && boss.target === item) boss.target = null;
       const { x, y, kind } = item;
       if (kind === 'smoke') {
-        const lost = deduct(150, now, '#ff002b');
+        const lost = deduct(cfg.bombPenalty, now, '#ff002b');
         gs.bombHitCount++;
         audio.playBombBoom();
         window.haptic([60, 40, 80]);
@@ -612,7 +660,7 @@ window.Acts4to5 = (function () {
         return;
       }
       if (now < sweepUntil && Math.abs(tapX - beamX) <= beamHalfW) {
-        const lost = deduct(100, now, '#fff');
+        const lost = deduct(cfg.sweepPenalty, now, '#fff');
         gs.caughtCount++;
         audio.playCameraShutter();
         floatText(lost ? '被发现了! -' + money.formatYuan(lost) : '被红光扫到了!', tapX, tapY, now, '#ff4255', 20, 'danger');
@@ -621,13 +669,13 @@ window.Acts4to5 = (function () {
       pickupCombo(now);
       burst(x, y, now, false);
       if (kind === 'crown') {
-        crownUntil = now + 3000;
-        floatText('皇冠双倍 3 秒！', x, y, now);
+        crownUntil = now + cfg.crownMs;
+        floatText(`皇冠双倍 ${cfg.crownMs / 1000} 秒！`, x, y, now);
       } else if (kind === 'hourglass') {
-        if (extensions < 2) {
+        if (extensions < cfg.maxExtensions) {
           extensions++;
-          deadline += 1000;
-          floatText('+1 秒', x, y, now, '#a6ffed');
+          deadline += cfg.extMs;
+          floatText(`+${cfg.extMs / 1000} 秒`, x, y, now, '#a6ffed');
         } else {
           floatText('时间加满啦！', x, y, now);
         }
@@ -635,12 +683,11 @@ window.Acts4to5 = (function () {
         gs.luckPoints++;
         floatText('+1 好运值', x, y, now, '#ffdbf5');
       } else {
-        const delta = amounts[kind] * (doubleMode || now < crownUntil ? 2 : 1);
+        const delta = cfg.amounts[kind] * (doubleMode || now < crownUntil ? 2 : 1);
         const added = Math.min(delta, grabCap - gs.grabCents);
         gs.grabCents += added;
         floatText('+' + money.formatYuan(added), x, y, now);
         updateTotal();
-        if (ratio() >= 0.75) nextBoss = Math.min(nextBoss, now + 1400);
         if (gs.grabCents === grabCap) showCap(now);
       }
     }
@@ -656,10 +703,10 @@ window.Acts4to5 = (function () {
       const x = side === 'top' ? view.w * pick([0.21, 0.79]) : side === 'left' ? 40 : view.w - 40;
       const y = side === 'top' ? top : random(top, Math.max(top, view.h - 92));
       boss = {
-        side, x, y, targetX: x, targetY: y, r: 39, hp: 3, start: now, knocked: false,
+        side, x, y, targetX: x, targetY: y, r: 39, hp: cfg.bossHp, start: now, knocked: false,
         target: null, pullAt: 0, retreatAt: 1280,
       };
-      nextBoss = now + (ratio() >= 0.75 ? random(1300, 1750) : random(2000, 3000));
+      nextBoss = now + random(...cfg.bossInterval);
     }
 
     function slap(now, tapX, tapY) {
@@ -670,7 +717,7 @@ window.Acts4to5 = (function () {
       audio.playBossSlap();
       window.haptic(25);
       burst(tapX, tapY, now, true);
-      floatText(pick(taunts), x, y - 22 - (3 - boss.hp) * 16, now, '#fff6db', 14);
+      floatText(pick(taunts), x, y - 22 - (cfg.bossHp - boss.hp) * 16, now, '#fff6db', 14);
       if (boss.hp > 0) return;
       gs.bossKnockoutCount++;
       if (now < sweepUntil) {
@@ -681,7 +728,7 @@ window.Acts4to5 = (function () {
       boss.target = null;
       boss.start = now;
       const direction = x < view.w / 2 ? 1 : -1;
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < cfg.bossDropCoins; i++) {
         launch('coin', x, y, direction * (55 + i * 69), random(-310, -125));
       }
       checkDouble(now);
@@ -690,13 +737,13 @@ window.Acts4to5 = (function () {
     stage.on(canvas, 'pointerdown', (event) => {
       event.preventDefault();
       const now = performance.now();
-      if (now >= deadline) return;
+      if (roundEnded || now >= deadline) return;
       checkDouble(now);
       const rect = canvas.getBoundingClientRect();
       const x = (event.clientX - rect.left) * view.w / rect.width;
       const y = (event.clientY - rect.top) * view.h / rect.height;
       const distance = (obj) => Math.hypot(obj.x - x, obj.y - y);
-      if (boss && !boss.knocked && distance(boss) <= boss.r + 18) {
+      if (boss && !boss.knocked && distance(boss) <= boss.r + cfg.hitPad) {
         slap(now, x, y);
         return;
       }
@@ -705,7 +752,7 @@ window.Acts4to5 = (function () {
       let nearest = Infinity;
       items.forEach((item, i) => {
         const d = distance(item);
-        if (d <= item.r + 18 && d < nearest) {
+        if (d <= item.r + cfg.hitPad && d < nearest) {
           nearest = d;
           index = i;
         }
@@ -794,7 +841,7 @@ window.Acts4to5 = (function () {
           boss.target = target;
           boss.fromX = target.x;
           boss.fromY = target.y;
-          boss.pullAt = age + aimMs;
+          boss.pullAt = age + cfg.aimMs;
           boss.retreatAt = boss.pullAt + reelMs;
         }
       }
@@ -806,10 +853,13 @@ window.Acts4to5 = (function () {
       glow(ctx, 0, 0, 61, '#ffd658');
       circle(ctx, 0, 0, boss.r, '#ffda73');
       circle(ctx, 0, 0, boss.r - 3, '#62152a');
-      sprite(ctx, boss.knocked ? 'surrender' : boss.hp < 3 ? 'beg' : 'smug', 33);
-      for (let i = 0; i < 3; i++) {
-        circle(ctx, (i - 1) * 13, 31, 5, '#4b101b');
-        circle(ctx, (i - 1) * 13, 31, 3.6, i < boss.hp ? '#ffdf72' : '#987674');
+      sprite(ctx, boss.knocked ? 'surrender' : boss.hp < cfg.bossHp ? 'beg' : 'smug', 33);
+      for (let i = 0; i < cfg.bossHp; i++) {
+        const angle = (i / (cfg.bossHp - 1) - 0.5) * 1.12;
+        const x = Math.sin(angle) * (boss.r - 6);
+        const y = Math.cos(angle) * (boss.r - 6);
+        circle(ctx, x, y, 5, '#4b101b');
+        circle(ctx, x, y, 3.6, i < boss.hp ? '#ffdf72' : '#987674');
       }
       ctx.restore();
     }
@@ -829,7 +879,7 @@ window.Acts4to5 = (function () {
       ctx.rotate(item.angle);
       sprite(ctx, 'bomb', r);
       ctx.restore();
-      const label = '别点! -¥1.50';
+      const label = '别点! -' + money.formatYuan(cfg.bombPenalty);
       ctx.font = '900 14px ' + sans;
       ctx.textAlign = 'center';
       ctx.lineJoin = 'round';
@@ -914,6 +964,49 @@ window.Acts4to5 = (function () {
       }
     }
 
+    const accept = $('btn-grab-settle-accept');
+    const retry = $('btn-grab-settle-retry');
+    function showSettleModal() {
+      const amount = money.formatYuan(gs.grabCents);
+      const mood = gs.grabCents >= 2200 ? 'surrender' : gs.grabCents >= 1000 ? 'sweat' : 'smug';
+      $('grab-settle-tag').textContent = `第 ${safeAttempt} / 3 次抢救结束 · ${cfg.label}`;
+      $('grab-settle-boss-img').src = window.getBossAvatarSrc(mood);
+      const lines = safeAttempt === 3
+        ? ['“三次都抢完啦？还好，明天的早饭钱保住了！”', '“手速还行！还好我提前把第四次机会删了。”', '“最后一把还抢这么多！我这就去卖打印机还债……”']
+        : ['“手滑了？就抢了这点儿，要不要再赌一把？”', '“手速还行，离 ¥30 还差得远呢~”', '“卧槽真能抢啊！见好就收吧求你了！”'];
+      $('grab-settle-bubble').textContent = lines[gs.grabCents < 800 ? 0 : gs.grabCents < 1800 ? 1 : 2];
+      $('grab-settle-grab').textContent = amount;
+      hidden('grab-settle-fee-row', cfg.cumulativeFeeCents <= 0);
+      $('grab-settle-fee').textContent = '-' + money.formatYuan(cfg.cumulativeFeeCents);
+      $('grab-settle-total').textContent = money.formatYuan(Math.max(0, gs.slotCents + gs.grabCents + gs.compCents - cfg.cumulativeFeeCents));
+      const warning = $('grab-retry-warning');
+      hidden('btn-grab-settle-retry', safeAttempt === 3);
+      if (safeAttempt < 3) {
+        const nextCfg = ATTEMPT_CONFIGS[safeAttempt + 1];
+        const fee = money.formatYuan(nextCfg.feeAddCents);
+        retry.textContent = safeAttempt === 1
+          ? `不服！交 ${fee} 手续费再来 (剩 2 次)`
+          : `终极豪赌！再交 ${fee} (最后 1 次)`;
+        warning.textContent = `⚠️ 警告：重开会清空本轮已抢的 ${amount}，再加扣 ${fee} 手续费（累计 -${money.formatYuan(nextCfg.cumulativeFeeCents)}），且难度升级为【${nextCfg.label}】！`;
+        accept.textContent = '见好就收，打印赔偿小票';
+      } else {
+        warning.textContent = '3 次机会已全部用完，本次抢救结果将永久锁单，不许再赖账啦！';
+        accept.textContent = '认账锁单，打印强制赔偿小票';
+      }
+      hidden('grab-settle-modal', false);
+    }
+
+    stage.on(accept, 'click', () => {
+      if (!roundEnded) return;
+      hidden('grab-settle-modal', true);
+      finishRound(gs);
+    });
+    stage.on(retry, 'click', () => {
+      if (!roundEnded || safeAttempt >= 3) return;
+      hidden('grab-settle-modal', true);
+      enterGrabStage(safeAttempt + 1, { baseCaughtCount });
+    });
+
     function tick() {
       // 倒计时按真实经过时间结算，只有物理积分限制步长。
       const now = performance.now();
@@ -924,8 +1017,13 @@ window.Acts4to5 = (function () {
       previous = now;
       const remainingMs = Math.max(0, deadline - now);
       timer.textContent = (Math.ceil(remainingMs / 10) / 100).toFixed(2) + 's';
-      if (!remainingMs) {
-        finishRound(gs);
+      if (remainingMs === 0) {
+        roundEnded = true;
+        ctx.clearRect(0, 0, view.w, view.h);
+        hidden('grab-banner', true);
+        hidden('grab-ready-overlay', true);
+        canvas.style.pointerEvents = 'none';
+        showSettleModal();
         return;
       }
       checkDouble(now);
@@ -946,8 +1044,8 @@ window.Acts4to5 = (function () {
       ctx.clearRect(0, 0, w, h);
       if (doubleMode) drawSpeedlines(now);
       if (now >= nextSpawn) {
-        launch(chooseItem(ratio(), extensions), w / 2, safeTopY + 26, random(-0.46, 0.46) * w, random(-215, -95));
-        nextSpawn = now + (doubleMode ? 85 : 170);
+        launch(chooseItem(ratio(), extensions, cfg), w / 2, safeTopY + 26, random(-0.46, 0.46) * w, random(-215, -95));
+        nextSpawn = now + (doubleMode ? cfg.doubleSpawnMs : cfg.spawnMs);
       }
       for (let i = items.length - 1; i >= 0; i--) {
         const item = items[i];
@@ -964,7 +1062,7 @@ window.Acts4to5 = (function () {
             continue;
           }
         } else {
-          item.vy += 790 * dt;
+          item.vy += cfg.gravity * dt;
           item.x += item.vx * dt;
           item.y += item.vy * dt;
         }
@@ -999,7 +1097,7 @@ window.Acts4to5 = (function () {
     }
 
     updateTotal();
-    timer.textContent = (roundMs / 1000).toFixed(2) + 's';
+    timer.textContent = (cfg.durationMs / 1000).toFixed(2) + 's';
     const readyText = $('grab-ready-text');
     readyText.textContent = '3';
     hidden('grab-ready-overlay', false);
@@ -1014,16 +1112,17 @@ window.Acts4to5 = (function () {
     stage.after(1400, () => {
       hidden('grab-ready-overlay', true);
       previous = performance.now();
-      deadline = previous + roundMs;
+      deadline = previous + cfg.durationMs;
       nextSpawn = previous;
-      nextBoss = previous + random(2000, 3000);
+      nextBoss = previous + random(...cfg.bossInterval);
       if (!grabCap) showCap(previous);
       tick();
     });
   }
 
   function finishRound(gs) {
-    gs.totalCents = gs.slotCents + gs.grabCents + gs.compCents;
+    const penalty = Math.max(0, gs.retryPenaltyCents || 0);
+    gs.totalCents = Math.max(0, gs.slotCents + gs.grabCents + gs.compCents - penalty);
     gs.receiptCode = window.computeAntiTamperCode(gs.totalCents, gs.herName, CONFIG.myName, CONFIG.secretSalt);
     const date = new Date();
     const pad = (n) => String(n).padStart(2, '0');
@@ -1032,6 +1131,7 @@ window.Acts4to5 = (function () {
     const receipt = {
       ...gs, filesOpened: gs.filesOpened.slice(), myName: CONFIG.myName, closingPS: CONFIG.closingPS,
       isReplayMode: Boolean(gs.isReplayMode),
+      grabAttempts: gs.grabAttempts || 1, retryPenaltyCents: penalty,
       bombHitCount: gs.bombHitCount ?? 0, caughtCount: gs.caughtCount ?? 0, bsodDodged: gs.bsodDodged ?? false,
     };
     if (!gs.isReplayMode) window.Store.saveLockedReceipt(receipt);
@@ -1162,11 +1262,15 @@ window.Acts4to5 = (function () {
     if (receipt.bsodDodged) parts.push('蓝屏骗过老板');
     if (receipt.bombHitCount > 0) parts.push('踩雷 ' + receipt.bombHitCount + ' 次');
     if (receipt.caughtCount > 0) parts.push('被抓包 ' + receipt.caughtCount + ' 次');
+    if ((receipt.grabAttempts || 1) > 1) {
+      parts.push(`不服重抢 ${receipt.grabAttempts} 次（自担手续费 ${money.formatYuan(receipt.retryPenaltyCents || 0)}）`);
+    }
     return parts.join(' · ');
   }
 
   // 屏幕和导出使用同一组已格式化的字段，重访时不读取二刷战绩。
   function receiptFields(receipt) {
+    const penaltyCents = Math.max(0, receipt.retryPenaltyCents || 0);
     return {
       isReplay: Boolean(receipt.isReplayMode),
       her: receipt.herName || CONFIG.defaultHerName,
@@ -1174,6 +1278,8 @@ window.Acts4to5 = (function () {
       slot: money.formatYuan(receipt.slotCents),
       grab: money.formatYuan(receipt.grabCents),
       comp: money.formatYuan(receipt.compCents),
+      penaltyCents,
+      penalty: '-' + money.formatYuan(penaltyCents),
       total: money.formatYuan(receipt.totalCents),
       code: receipt.receiptCode,
       ps: receipt.closingPS ?? CONFIG.closingPS,
@@ -1290,12 +1396,15 @@ window.Acts4to5 = (function () {
       ['金库老虎机保底金额', fields.slot],
       ['金库失控期间抢救资金', fields.grab],
       ['老板作弊精神损失赔偿', fields.comp],
-      ['老板上诉与反悔申请', '驳回'],
     ];
+    if (fields.penaltyCents > 0) rows.push(['不服重开惩罚手续费', fields.penalty]);
+    rows.push(['老板上诉与反悔申请', '驳回']);
+    const startY = rows.length === 5 ? 296 : 303;
+    const step = rows.length === 5 ? 43 : 51;
     rows.forEach(([label, amount], i) => {
-      const y = 303 + i * 51;
+      const y = startY + i * step;
       text(label, 76, y, 25);
-      text(amount, 674, y, 27, i === 3 ? red : ink, 800, 'right', 225, i === 3 ? sans : mono);
+      text(amount, 674, y, 27, i >= 3 ? red : ink, 800, 'right', 225, i === rows.length - 1 ? sans : mono);
     });
     rule(490);
     text('最终应赔付总额', 76, 559, 30, red, 900);
@@ -1430,9 +1539,10 @@ window.Acts4to5 = (function () {
     const fields = receiptFields(receipt);
     window.gameState.isReplayMode = fields.isReplay;
     const stage = begin('scene-act5');
-    Object.keys(fields).forEach((key) => {
-      if (key !== 'isReplay') $('rcp-' + key).textContent = fields[key];
+    ['her', 'boss', 'slot', 'grab', 'comp', 'penalty', 'total', 'code', 'ps', 'time', 'stats'].forEach((key) => {
+      $('rcp-' + key).textContent = fields[key];
     });
+    hidden('rcp-penalty-row', fields.penaltyCents <= 0);
     hidden('receipt-replay-watermark', !fields.isReplay);
     $('receipt-replay-watermark').setAttribute('aria-hidden', String(!fields.isReplay));
     $('rcp-barcode').innerHTML = FxEngine.renderBarcodeSvg(receipt.receiptCode);
