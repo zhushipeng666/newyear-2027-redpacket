@@ -524,6 +524,8 @@ button {
 .scene-act1 {
   padding: calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
   justify-content: space-between;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .marquee-lights.top {
   position: absolute;
@@ -585,10 +587,10 @@ button {
 
 .danmaku-layer {
   position: absolute;
-  top: 22%;
+  top: 29%;
   left: 0;
   right: 0;
-  height: 44px;
+  height: 36px;
   overflow: hidden;
   pointer-events: none;
   z-index: 15;
@@ -609,7 +611,7 @@ button {
 }
 @keyframes danmakuFly {
   from { transform: translateX(0); }
-  to { transform: translateX(-220%); }
+  to { transform: translateX(calc(-100vw - 100%)); }
 }
 
 /* 桌面灯光微红警示（第3次违规后） */
@@ -627,7 +629,7 @@ button {
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: 300px;
+  min-height: 220px;
   max-height: 430px;
   margin: 4px auto;
   perspective: 1100px;
@@ -659,12 +661,18 @@ button {
 .envelope-card.face-down .envelope-inner {
   transform: rotateY(180deg);
 }
-.envelope-card.wobble .envelope-face {
+.envelope-card.wobble:not(.sealed) .envelope-back {
   animation: envWobble 1.6s ease-in-out infinite;
 }
 @keyframes envWobble {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.12); transform: rotateZ(1.6deg); }
+  0%, 100% {
+    filter: brightness(1);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.48);
+  }
+  50% {
+    filter: brightness(1.14);
+    box-shadow: 0 0 18px rgba(255, 218, 108, 0.68), 0 12px 24px rgba(0, 0, 0, 0.5);
+  }
 }
 .envelope-card.glint::after {
   content: "";
@@ -1102,18 +1110,20 @@ button {
   position: absolute;
   left: 0;
   right: 0;
+  top: 52%;
   bottom: 0;
-  height: 40%;
   background: linear-gradient(180deg, #4b4b4b, #1d1d1d);
   border-top: 3px solid #777;
 }
 .cctv-envelopes {
-  position: relative;
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   z-index: 4;
   display: flex;
   gap: 8px;
   align-items: flex-end;
-  margin-bottom: 18px;
 }
 .cctv-env {
   width: 50px;
@@ -1137,15 +1147,17 @@ button {
 .cctv-zoom-box {
   position: absolute;
   z-index: 12;
-  width: 112px;
-  height: 128px;
+  width: 126px;
+  height: 186px;
   border: 2.5px dashed #ff4040;
   box-shadow: 0 0 12px rgba(255, 64, 64, 0.7);
-  top: 36%;
+  top: 24%;
+  left: 50%;
+  transform: translateX(-50%);
 }
-.cctv-zoom-box span {
+.cctv-zoom-box > .zoom-tag {
   position: absolute;
-  top: -22px;
+  top: -24px;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -1153,25 +1165,26 @@ button {
   color: #fff;
   font-size: 10px;
   font-weight: 800;
-  padding: 2px 6px;
+  padding: 2px 7px;
+  border-radius: 3px;
 }
 .cctv-sneaky-hand {
   position: absolute;
   z-index: 10;
-  bottom: -155px;
+  top: 66%;
   left: 50%;
-  width: 128px;
-  transform: translateX(-50%);
+  width: 124px;
+  transform: translate(-50%, 95px);
   transition: transform 0.9s cubic-bezier(0.22, 0.78, 0.32, 1);
 }
 .cctv-sneaky-hand.reach {
-  transform: translateX(-50%) translateY(-195px);
+  transform: translate(-50%, -125px);
 }
 .cctv-sneaky-hand.peace {
-  transform: translateX(-50%) translateY(-165px) rotate(-6deg);
+  transform: translate(-50%, -88px) rotate(-6deg);
 }
 .cctv-sneaky-hand.retreat {
-  transform: translateX(-50%) translateY(30px);
+  transform: translate(-50%, 110px);
 }
 .sneaky-hand-svg {
   width: 100%;
@@ -1179,17 +1192,18 @@ button {
 }
 .cctv-boss-peek {
   position: absolute;
-  z-index: 9;
-  right: 12px;
-  bottom: 12px;
-  width: 82px;
-  height: 82px;
+  z-index: 24;
+  right: 10px;
+  bottom: 38px;
+  width: 78px;
+  height: 78px;
   opacity: 0;
   transform: translateY(30px);
   transition: opacity 0.4s ease, transform 0.45s ease;
+  pointer-events: none;
 }
 .cctv-boss-peek.show {
-  opacity: 0.92;
+  opacity: 0.96;
   transform: translateY(0);
 }
 
@@ -1304,15 +1318,19 @@ button {
   position: relative;
   z-index: 3;
   width: 268px;
+  margin-top: 16px;
+  transition: transform 0.2s ease;
+}
+.machine-wrap.tilted {
+  transform: rotate(-7deg) translateY(8px);
+}
+.machine-shake-inner {
+  width: 100%;
   border-radius: 20px;
   background: linear-gradient(180deg, #626b73 0%, #31373d 65%, #1d2126 100%);
   border: 3px solid #95a0a8;
   padding: 12px 12px 14px;
   box-shadow: 0 22px 46px rgba(0, 0, 0, 0.65), inset 0 2px 0 rgba(255,255,255,0.28);
-  transition: transform 0.2s ease;
-}
-.machine-wrap.tilted {
-  transform: rotate(-7deg) translateY(8px);
 }
 .machine-top-sign {
   text-align: center;
@@ -1590,9 +1608,15 @@ button {
   white-space: nowrap;
 }
 
+.win98-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  background: rgba(0, 20, 24, 0.32);
+}
 .win98-window {
   position: absolute;
-  z-index: 20;
+  z-index: 48;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -52%);
@@ -1962,7 +1986,7 @@ button {
   color: #6b0d18;
   transition: transform 0.08s ease;
 }
-.reel.spinning .reel-digit {
+.reel.spinning .reel-strip {
   filter: blur(1.2px);
 }
 .slot-tray {
@@ -2277,6 +2301,21 @@ button {
   color: #1f1410;
   letter-spacing: 0.4px;
 }
+.receipt-paper.is-replay {
+  --paper-warm: #fff3ee;
+}
+.receipt-replay-watermark {
+  width: fit-content;
+  max-width: 100%;
+  margin: 9px auto 10px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #a31328;
+  color: #fff;
+  font: 900 13px/1.4 "PingFang SC", "Microsoft YaHei", sans-serif;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
 .receipt-parties {
   display: flex;
   justify-content: space-between;
@@ -2551,6 +2590,9 @@ button {
   position: absolute;
   width: 14px;
   height: 14px;
+  padding: 0;
+  background: transparent;
+  transform: none;
   border-color: #ff4545;
   border-style: solid;
 }
@@ -2582,12 +2624,13 @@ button {
 }
 .smash-siren-icon {
   position: absolute;
-  top: calc(56px + env(safe-area-inset-top));
+  top: -30px;
   left: 50%;
   transform: translateX(-50%);
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
   z-index: 12;
+  pointer-events: none;
   filter: drop-shadow(0 0 18px rgba(255, 60, 60, 0.95));
   animation: sirenBounce 0.3s ease infinite alternate;
 }
@@ -2728,7 +2771,7 @@ button {
 
 .win98-error-dialog {
   position: absolute;
-  z-index: 50;
+  z-index: 52;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -2858,9 +2901,6 @@ button {
 }
 .app-root.has-replay-banner .grab-hud {
   padding-top: calc(56px + env(safe-area-inset-top));
-}
-.app-root.has-replay-banner .smash-siren-icon {
-  top: calc(96px + env(safe-area-inset-top));
 }
 .app-root.has-replay-banner .violation-badge {
   top: calc(58px + env(safe-area-inset-top));
@@ -3051,6 +3091,374 @@ button {
   to { transform: scale(1); opacity: 1; }
 }
 
+/* =====================================================================
+ * V4.0 剧情衔接 + 丰富监控场景 + 封条整蛊 + 紧急挑战
+ * ===================================================================== */
+
+/* 第一幕第 2 张：明显逃跑与空槽位残影 */
+.envelope-card.fleeing {
+  z-index: 35 !important;
+  transition: transform 0.36s cubic-bezier(0.2, 1.1, 0.3, 1) !important;
+}
+.envelope-card.fleeing .envelope-back {
+  box-shadow: 0 0 0 2.5px #ffe066, 0 18px 34px rgba(0, 0, 0, 0.68);
+}
+.env-flee-tag {
+  display: none;
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  white-space: nowrap;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #fff4b8;
+  color: #7c131d;
+  border: 1.5px solid #dc2626;
+  font-size: 9.5px;
+  font-weight: 900;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.envelope-card.fleeing .env-flee-tag {
+  display: inline-block;
+  animation: fleeTagPop 0.22s ease;
+}
+@keyframes fleeTagPop {
+  from { transform: translateX(-50%) scale(0.6); opacity: 0; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+.env-escape-dust {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 12px;
+  border: 2px dashed rgba(255, 224, 118, 0.72);
+  background: radial-gradient(circle, rgba(255, 240, 190, 0.16), transparent 72%);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 2;
+  animation: dustFadeIn 0.24s ease;
+}
+.env-escape-dust span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(20, 4, 8, 0.84);
+  border: 1px solid rgba(255, 224, 118, 0.65);
+  color: #ffe8a3;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+@keyframes dustFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 第一幕第 3 张：老板防盗封条（直接贴在背面平面上，彻底避免 3D 穿模） */
+.envelope-card.sealed .envelope-inner {
+  transform: rotateY(180deg) !important;
+}
+.env-seal-tape {
+  display: none;
+}
+.envelope-card.sealed .env-seal-tape {
+  display: block;
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: 43%;
+  z-index: 6;
+  padding: 4px 0;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #1e1200;
+  background: repeating-linear-gradient(-45deg, #facc15 0 8px, #dc2626 8px 14px);
+  border-top: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+  transform: rotate(-14deg);
+  pointer-events: none;
+  animation: sealSlap 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.35);
+}
+@keyframes sealSlap {
+  from { transform: rotate(-28deg) scale(1.5); opacity: 0; }
+  to { transform: rotate(-14deg) scale(1); opacity: 1; }
+}
+
+.paper-clue-stamp {
+  margin: 0 auto 10px;
+  padding: 4px 8px;
+  border: 1px dashed #b91c1c;
+  background: #fef2f2;
+  color: #991b1b;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 4px;
+}
+
+.taunt-clue-pill {
+  margin: 0 0 14px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(185, 28, 28, 0.32);
+  border: 1px solid rgba(255, 160, 160, 0.65);
+  color: #ffe4e6;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* 第二幕监控场景丰富化：顶灯聚光 + 桌底暗格 + 手电筒光束 + 密谋气泡 + 说漏嘴对讲 */
+.cctv-spotlight {
+  position: absolute;
+  top: -10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 240px;
+  height: 75%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.26), transparent 72%);
+  pointer-events: none;
+  z-index: 2;
+}
+.cctv-trapdoor {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  width: 84px;
+  height: 44px;
+  border: 2px dashed rgba(255, 255, 255, 0.45);
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.62);
+}
+.cctv-env {
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 14px;
+}
+.cctv-env.target {
+  color: #111;
+  font-size: 10px;
+}
+.cctv-flashlight {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 180px;
+  background: conic-gradient(from -22deg at 50% 100%, transparent 0deg, rgba(255, 255, 220, 0.34) 22deg, transparent 44deg);
+  pointer-events: none;
+}
+.cctv-whisper {
+  position: absolute;
+  right: 78px;
+  top: 10px;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #111;
+  font-size: 10px;
+  font-weight: 900;
+  border: 1.5px solid #222;
+}
+.cctv-shutter-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #fff;
+  animation: shutterFlash 0.28s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes shutterFlash {
+  from { opacity: 0.95; }
+  to { opacity: 0; }
+}
+.cctv-slipup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 245, 220, 0.96);
+  color: #2b130e;
+  border: 1.5px solid #ef4444;
+  text-align: left;
+  font-size: 11.5px;
+  line-height: 1.45;
+  animation: slipupIn 0.28s ease;
+}
+@keyframes slipupIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.cctv-slipup img {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+/* 第二幕砸机：背后露出的 Win98 主机青绿微光 */
+.smash-mission-tip {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #ffe8a3;
+  margin-bottom: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1px solid rgba(255, 214, 120, 0.35);
+}
+.machine-pc-peek {
+  position: absolute;
+  inset: 10px;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(90deg, rgba(64, 240, 220, 0.14) 0 2px, transparent 2px 16px),
+    linear-gradient(135deg, #007d7d, #003e44);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  color: #99fff4;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: 0;
+}
+.machine-pc-peek.show {
+  opacity: 0.72;
+}
+.machine-pc-peek.bright {
+  opacity: 1;
+  box-shadow: inset 0 0 24px rgba(100, 255, 238, 0.65);
+}
+
+/* 第三幕紧急查岗警报条 + 假装 Win98 蓝屏 */
+.win98-emergency {
+  position: absolute;
+  top: calc(56px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  z-index: 960;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #b91c1c, #7f1d1d);
+  border: 2px solid #fecaca;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  gap: 8px;
+  opacity: 1;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.58);
+  animation: emBorderPulse 0.48s ease infinite alternate;
+}
+@keyframes emBorderPulse {
+  from {
+    border-color: #fecaca;
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55), 0 12px 28px rgba(0, 0, 0, 0.58);
+  }
+  to {
+    border-color: #fef08a;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.72), 0 12px 28px rgba(0, 0, 0, 0.68);
+  }
+}
+.win98-em-text {
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.win98-em-text strong {
+  color: #fef08a;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  margin-left: 4px;
+}
+.win98-em-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: normal;
+  border: 1.5px solid #bfdbfe;
+  box-shadow: 0 3px 0 #1e3a8a;
+}
+.win98-bsod {
+  position: absolute;
+  inset: 0;
+  z-index: 980;
+  pointer-events: auto;
+  background: #0000aa;
+  color: #fff;
+  font-family: var(--font-mono);
+  padding: 68px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.bsod-badge {
+  align-self: center;
+  padding: 2px 12px;
+  background: #aaaaaa;
+  color: #0000aa;
+  font-weight: 900;
+}
+.bsod-sub {
+  color: #fef08a;
+  font-size: 12.5px;
+}
+
+/* 第四幕 3 道防火墙红锁 */
+.hack-firewall-locks {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.fw-lock-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(180deg, #ef4444, #991b1b);
+  border: 2px solid #fecaca;
+  box-shadow: 0 4px 0 #450a0a;
+  transition: transform 0.1s ease, opacity 0.2s ease;
+}
+.fw-lock-btn:active {
+  transform: translateY(3px);
+}
+.fw-lock-btn.broken {
+  opacity: 0.35;
+  background: #333;
+  border-color: #666;
+  box-shadow: none;
+  text-decoration: line-through;
+}
+
 </style>
 </head>
 <body>
@@ -3191,11 +3599,14 @@ button {
             —— 已被老板提前取走<br />
             <span class="paper-smile">（并顺手留了个礼貌微笑 🙂）</span>
           </p>
+          <div class="paper-clue-stamp">
+            内部编号：CAM-01 桌底监控录像已自动留存
+          </div>
           <div class="paper-boss-stamp">
             <img class="boss-mini-img" data-mood="smug" alt="老板得意" />
           </div>
           <button id="btn-to-act2-taunt" type="button" class="btn-crimson-primary">
-            ？这什么破抽奖
+            不对劲！拿着白纸条找他对质
           </button>
         </div>
       </div>
@@ -3230,19 +3641,22 @@ button {
       <div id="act2-taunt" class="act2-subview active">
         <div class="bg-layer bg-arcade"></div>
         <div class="taunt-card">
-          <div class="taunt-badge">最终抽奖结果</div>
+          <div class="taunt-badge">抽奖机强行结算（已无视您违规拆开的其余红包）</div>
           <div class="taunt-amount">¥0.01</div>
           <p class="taunt-sub">恭喜！您已击败全国 <strong>0%</strong> 的用户</p>
           <div class="taunt-boss-line">
             <img class="boss-avatar-img" data-mood="smug" alt="老板挑衅" />
-            <div class="speech-bubble compact">“愿赌服输哦，一分钱也是爱~”</div>
+            <div class="speech-bubble compact">“什么白纸条？反正你也没证据说我动过手脚~”</div>
+          </div>
+          <div class="taunt-clue-pill">
+            🔴 线索：白纸条背面印着「桌底 CAM-01 监控正在录像」
           </div>
           <div class="taunt-actions">
             <button id="btn-accept-reality" type="button" class="btn-ghost-dark">
               含泪接受现实
             </button>
             <button id="btn-open-cctv" type="button" class="btn-gold-primary">
-              我怀疑有黑幕，申请调取监控
+              我有证据！调取 CAM-01 桌底监控
             </button>
           </div>
           <p id="taunt-feedback" class="taunt-feedback hidden">这都能忍？建议你先看看监控。</p>
@@ -3268,46 +3682,53 @@ button {
 
             <!-- 监控舞台：被偷换的红包 + 伸出的贼手 + 放大红框 -->
             <div class="cctv-stage" id="cctv-stage">
-              <div class="cctv-table"></div>
+              <div class="cctv-spotlight"></div>
+              <div class="cctv-table">
+                <div class="cctv-trapdoor" id="cctv-trapdoor"><span>暗格</span></div>
+              </div>
               <div class="cctv-envelopes">
-                <div class="cctv-env"></div>
-                <div class="cctv-env"></div>
+                <div class="cctv-env"><span>福</span></div>
+                <div class="cctv-env"><span>福</span></div>
                 <div class="cctv-env target" id="cctv-target-env">
                   <span id="cctv-env-text">¥888.88</span>
                 </div>
-                <div class="cctv-env"></div>
-                <div class="cctv-env"></div>
+                <div class="cctv-env"><span>福</span></div>
+                <div class="cctv-env"><span>福</span></div>
               </div>
+              <div id="cctv-flashlight" class="cctv-flashlight hidden"></div>
               <div id="cctv-zoom-box" class="cctv-zoom-box hidden">
                 <span class="reticle-corner tl"></span><span class="reticle-corner tr"></span>
                 <span class="reticle-corner bl"></span><span class="reticle-corner br"></span>
-                <span class="zoom-tag">发现可疑动作!</span>
+                <span class="zoom-tag">发现暗格偷换!</span>
               </div>
               <!-- 鬼鬼祟祟伸出的手 SVG -->
               <div id="cctv-sneaky-hand" class="cctv-sneaky-hand">
                 <svg viewBox="0 0 180 220" class="sneaky-hand-svg">
-                  <!-- 袖口 -->
                   <rect x="64" y="132" width="52" height="88" rx="12" fill="#2c2c2c" stroke="#111" stroke-width="3" />
                   <rect x="64" y="132" width="52" height="14" fill="#555" />
-                  <!-- 偷走的大奖纸条 / 比耶手掌 -->
                   <g id="hand-grab-group">
                     <path d="M58 134 C54 100, 62 72, 74 68 L106 68 C118 72, 126 100, 122 134 Z" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
                     <path d="M72 72 L70 36 C70 28, 82 28, 82 36 L82 68" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
                     <path d="M88 68 L90 32 C90 24, 102 24, 102 32 L102 68" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
                     <path d="M104 72 L114 48 C118 40, 128 46, 124 54 L112 80" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
                     <path d="M62 104 L42 88 C36 82, 44 72, 52 78 L68 92" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
-                    <rect id="hand-stolen-bill" x="30" y="16" width="120" height="44" rx="5" fill="#d8d8d8" stroke="#111" stroke-width="3" />
-                    <text x="90" y="45" text-anchor="middle" font-size="20" font-weight="900" fill="#111">¥888.88</text>
+                    <g id="hand-bill-group" opacity="0">
+                      <rect id="hand-stolen-bill" x="30" y="16" width="120" height="44" rx="5" fill="#d8d8d8" stroke="#111" stroke-width="3" />
+                      <text x="90" y="45" text-anchor="middle" font-size="20" font-weight="900" fill="#111">¥888.88</text>
+                    </g>
                   </g>
                   <g id="hand-peace-group" opacity="0">
                     <image href="./assets/prop_peace.webp" x="28" y="8" width="124" height="124" />
                   </g>
                 </svg>
               </div>
-              <!-- 偷拍角落里的老板得意剪影 -->
-              <div id="cctv-boss-peek" class="cctv-boss-peek">
-                <img class="boss-avatar-img" data-mood="smug" alt="嫌疑人" />
-              </div>
+              <div id="cctv-shutter-flash" class="cctv-shutter-flash hidden"></div>
+            </div>
+
+            <!-- 偷拍角落里的老板得意剪影 + 低声密谋气泡（置于缩放层外，防止裁剪与遮挡） -->
+            <div id="cctv-boss-peek" class="cctv-boss-peek">
+              <div class="cctv-whisper">“嘿嘿趁她眨眼换掉！”</div>
+              <img class="boss-avatar-img" data-mood="smug" alt="嫌疑人" />
             </div>
 
             <!-- 鲜红通缉印章 -->
@@ -3322,8 +3743,15 @@ button {
 
           <div class="cctv-footer">
             <p id="cctv-caption" class="cctv-caption">正在调取 23:58 关键录像...</p>
+            <div id="cctv-boss-slipup" class="cctv-slipup hidden">
+              <img class="boss-mini-img" data-mood="sweat" alt="老板说漏嘴" />
+              <div class="cctv-slipup-text">
+                <strong>老板通话说漏嘴：</strong>
+                “卧槽监控忘关了？！反正核心后台和私房钱锁在<strong>抽奖机后面的防弹机箱</strong>里，你又打不开——”
+              </div>
+            </div>
             <button id="btn-to-smash" type="button" class="btn-crimson-primary hidden">
-              抓到现行！给我砸烂这台破机器
+              说漏嘴了吧？把机箱外壳砸开！
             </button>
           </div>
         </div>
@@ -3333,12 +3761,12 @@ button {
       <div id="act2-smash" class="act2-subview">
         <div class="smash-bg" id="smash-bg">
           <div id="smash-siren" class="smash-siren hidden"></div>
-          <img id="smash-siren-icon" class="smash-siren-icon hidden" src="./assets/prop_siren.webp" alt="警报" />
           <div id="smash-fx-layer" class="smash-fx-layer" aria-hidden="true"></div>
 
           <div class="smash-header">
+            <div class="smash-mission-tip">🎯 正在破拆防弹机箱（背后隐藏：朱世鹏的私人电脑）</div>
             <div class="smash-meter-label">
-              <span>设备损毁度</span>
+              <span>机箱破拆进度</span>
               <span id="smash-pct">0%</span>
             </div>
             <div class="smash-meter-track">
@@ -3346,48 +3774,54 @@ button {
             </div>
           </div>
 
-          <!-- 3D 抽奖机器机身 -->
+          <!-- 3D 抽奖机器机身（外层负责持续倾斜，内层负责击打抖动） -->
           <div class="machine-wrap" id="machine-wrap">
-            <div class="machine-top-sign">公平抽奖机 · V2027</div>
-            <div class="machine-screen">
-              <div class="machine-boss-behind" id="machine-boss-behind">
-                <img id="smash-boss-img" class="boss-avatar-img" data-mood="sweat" alt="慌张老板" />
+            <img id="smash-siren-icon" class="smash-siren-icon hidden" src="./assets/prop_siren.webp" alt="警报" />
+            <div class="machine-shake-inner" id="machine-shake-inner">
+              <div class="machine-top-sign">公平抽奖机 · V2027</div>
+              <div class="machine-screen">
+                <div id="machine-pc-peek" class="machine-pc-peek">
+                  <span>WIN98 后台主机</span>
+                </div>
+                <div class="machine-boss-behind" id="machine-boss-behind">
+                  <img id="smash-boss-img" class="boss-avatar-img" data-mood="sweat" alt="慌张老板" />
+                </div>
+                <div class="machine-display-text" id="machine-display-text">¥0.01</div>
+                <!-- 蛛网裂纹 SVG -->
+                <svg id="crack-svg" class="crack-svg" viewBox="0 0 300 220" preserveAspectRatio="none">
+                  <g class="crack-layer" data-stage="1" opacity="0" stroke="rgba(255,255,255,0.85)" stroke-width="2" fill="none">
+                    <path d="M150 110 L110 70 L85 50" />
+                    <path d="M150 110 L195 78 L230 62" />
+                    <path d="M150 110 L165 160 L180 198" />
+                  </g>
+                  <g class="crack-layer" data-stage="2" opacity="0" stroke="rgba(255,255,255,0.92)" stroke-width="2.2" fill="none">
+                    <path d="M150 110 L90 120 L40 135" />
+                    <path d="M150 110 L215 128 L275 148" />
+                    <path d="M150 110 L132 45 L120 12" />
+                    <path d="M110 70 L142 62 L175 72 L195 78" />
+                    <path d="M118 118 L152 145 L192 124" />
+                  </g>
+                  <g class="crack-layer" data-stage="3" opacity="0" stroke="#fff" stroke-width="2.6" fill="none">
+                    <path d="M110 70 L55 88 L12 105" />
+                    <path d="M195 78 L250 40 L288 18" />
+                    <path d="M165 160 L92 178 L28 205" />
+                    <path d="M165 160 L236 184 L286 210" />
+                  </g>
+                </svg>
+                <!-- 飞出的螺丝与冒电彩线 -->
+                <div id="machine-wires" class="machine-wires hidden">
+                  <span class="wire wire-r"></span>
+                  <span class="wire wire-y"></span>
+                  <span class="wire wire-b"></span>
+                  <img class="wire-spark-img" src="./assets/prop_spark.webp" alt="火花" />
+                </div>
+                <div id="machine-bolts" class="machine-bolts"></div>
               </div>
-              <div class="machine-display-text" id="machine-display-text">¥0.01</div>
-              <!-- 蛛网裂纹 SVG -->
-              <svg id="crack-svg" class="crack-svg" viewBox="0 0 300 220" preserveAspectRatio="none">
-                <g class="crack-layer" data-stage="1" opacity="0" stroke="rgba(255,255,255,0.85)" stroke-width="2" fill="none">
-                  <path d="M150 110 L110 70 L85 50" />
-                  <path d="M150 110 L195 78 L230 62" />
-                  <path d="M150 110 L165 160 L180 198" />
-                </g>
-                <g class="crack-layer" data-stage="2" opacity="0" stroke="rgba(255,255,255,0.92)" stroke-width="2.2" fill="none">
-                  <path d="M150 110 L90 120 L40 135" />
-                  <path d="M150 110 L215 128 L275 148" />
-                  <path d="M150 110 L132 45 L120 12" />
-                  <path d="M110 70 L142 62 L175 72 L195 78" />
-                  <path d="M118 118 L152 145 L192 124" />
-                </g>
-                <g class="crack-layer" data-stage="3" opacity="0" stroke="#fff" stroke-width="2.6" fill="none">
-                  <path d="M110 70 L55 88 L12 105" />
-                  <path d="M195 78 L250 40 L288 18" />
-                  <path d="M165 160 L92 178 L28 205" />
-                  <path d="M165 160 L236 184 L286 210" />
-                </g>
-              </svg>
-              <!-- 飞出的螺丝与冒电彩线 -->
-              <div id="machine-wires" class="machine-wires hidden">
-                <span class="wire wire-r"></span>
-                <span class="wire wire-y"></span>
-                <span class="wire wire-b"></span>
-                <img class="wire-spark-img" src="./assets/prop_spark.webp" alt="火花" />
+              <div class="machine-panel" id="machine-panel">
+                <span class="panel-btn p-red"></span>
+                <span class="panel-btn p-gold"></span>
+                <span class="panel-slot"></span>
               </div>
-              <div id="machine-bolts" class="machine-bolts"></div>
-            </div>
-            <div class="machine-panel" id="machine-panel">
-              <span class="panel-btn p-red"></span>
-              <span class="panel-btn p-gold"></span>
-              <span class="panel-slot"></span>
             </div>
           </div>
 
@@ -3510,6 +3944,9 @@ button {
           </div>
         </div>
 
+        <!-- 模态遮罩：阻止背景图标被穿透点击或弹窗叠放 -->
+        <div id="win98-modal-backdrop" class="win98-modal-backdrop hidden" aria-hidden="true"></div>
+
         <!-- Win98 经典报错弹窗 -->
         <div id="win98-error-dialog" class="win98-error-dialog hidden" role="alertdialog">
           <div class="win98-titlebar">
@@ -3539,6 +3976,25 @@ button {
             <button id="btn-vault-read-plan" type="button" class="win98-mini-btn">先看黑幕策划案</button>
             <button id="btn-vault-force-open" type="button" class="win98-mini-btn">不看，强行撬锁</button>
           </div>
+        </div>
+
+        <!-- Win98 紧急查岗警报条（5 秒倒计时伪装蓝屏） -->
+        <div id="win98-emergency" class="win98-emergency hidden" role="alert">
+          <div class="win98-em-text">
+            🚨 紧急情况：<span id="win98-em-boss">朱世鹏</span>正在赶来查岗！
+            <strong id="win98-em-timer">5.0s</strong>
+          </div>
+          <button id="btn-win98-bsod" type="button" class="win98-em-btn">
+            假装电脑蓝屏躲避！
+          </button>
+        </div>
+
+        <!-- 假装 Win98 蓝屏躲避界面 -->
+        <div id="win98-bsod" class="win98-bsod hidden" aria-live="assertive">
+          <div class="bsod-badge">Windows 98</div>
+          <p>FATAL_ERROR: 老板正在查岗，系统已紧急假装死机……</p>
+          <p>*** STOP: 0x00000888 (0xBAD_BOSS, 0x00000001)</p>
+          <p class="bsod-sub">（嘘……别动，等他以为电脑坏了走开！）</p>
         </div>
 
         <!-- Win98 桌面引导气泡 -->
@@ -3626,10 +4082,15 @@ button {
           </button>
 
           <div id="hack-alarm-banner" class="hack-alarm-banner hidden">
-            ⚠️ 检测到管理员权限遭到非法滥用！老板已紧急启动【防破产公平协议】！
+            ⚠️ 检测到管理员权限遭到非法滥用！防火墙已落锁！快敲碎 3 道红锁强行闯入金库！
+          </div>
+          <div id="hack-firewall-locks" class="hack-firewall-locks hidden">
+            <button type="button" class="fw-lock-btn" data-lock="0">🔒 锁 1</button>
+            <button type="button" class="fw-lock-btn" data-lock="1">🔒 锁 2</button>
+            <button type="button" class="fw-lock-btn" data-lock="2">🔒 锁 3</button>
           </div>
           <button id="btn-hack-next" type="button" class="btn-crimson-primary hidden">
-            看老板又搞什么鬼 →
+            跳过撬锁，看老板又搞什么鬼 →
           </button>
         </div>
       </div>
@@ -3760,6 +4221,9 @@ button {
             <div class="receipt-sawtooth top"></div>
             <div class="receipt-inner">
               <div class="receipt-brand">2027 年度黑心老板 · 强制赔偿清单</div>
+              <div id="receipt-replay-watermark" class="receipt-replay-watermark hidden" aria-hidden="true">
+                娱乐二刷 · 不可兑现
+              </div>
               <div class="receipt-parties">
                 <span>受害人：<strong id="rcp-her">神秘VIP</strong></span>
                 <span>责任人：<strong id="rcp-boss">朱世鹏</strong></span>
@@ -4052,6 +4516,9 @@ window.createFreshGameState = function createFreshGameState(isReplayMode = false
     hackInputAmount: '',
     bossHitCount: 0,
     bossKnockoutCount: 0,
+    bombHitCount: 0,
+    caughtCount: 0,
+    bsodDodged: false,
     luckPoints: 0,
     slotCents: 0,
     grabCents: 0,
@@ -4409,6 +4876,27 @@ window.AudioEngine = (function () {
     playFireworkPop() {
       tone({ freq: 280 + Math.random() * 140, endFreq: 980, type: 'sine', duration: 0.22, gain: 0.035 });
       noiseBurst({ duration: 0.28, gain: 0.045, filterType: 'lowpass', freq: 1900, q: 0.8, delay: 0.2 });
+    },
+    playPaperRip() {
+      noiseBurst({ duration: 0.19, gain: 0.16, filterType: 'bandpass', freq: 2400, q: 0.9 });
+      tone({ freq: 520, endFreq: 210, type: 'sawtooth', duration: 0.12, gain: 0.05 });
+    },
+    playCameraShutter() {
+      noiseBurst({ duration: 0.06, gain: 0.18, filterType: 'highpass', freq: 2200, q: 1.1 });
+      noiseBurst({ duration: 0.05, gain: 0.12, filterType: 'bandpass', freq: 1600, q: 1.4, delay: 0.065 });
+    },
+    playBsodBeep() {
+      tone({ freq: 760, type: 'square', duration: 0.18, gain: 0.08 });
+      tone({ freq: 420, type: 'square', duration: 0.26, gain: 0.07, delay: 0.19 });
+    },
+    playBombBoom() {
+      tone({ freq: 130, endFreq: 34, type: 'sawtooth', duration: 0.34, gain: 0.24 });
+      noiseBurst({ duration: 0.36, gain: 0.22, filterType: 'lowpass', freq: 720, q: 0.8 });
+    },
+    playSpotlightAlarm() {
+      for (let i = 0; i < 2; i++) {
+        tone({ freq: 880, endFreq: 640, type: 'sawtooth', duration: 0.18, gain: 0.085, delay: i * 0.22 });
+      }
     },
   };
 })();
@@ -4807,20 +5295,20 @@ window.Acts1to3 = (function () {
     },
     {
       amount: '¥0.52',
-      mood: 'smug',
-      bubble: '“？说好只点一个的。”',
-      sub: '违规第 1 张',
+      mood: 'sweat',
+      bubble: '“行吧算你眼疾手快……反应还挺灵的嘛。”',
+      sub: '追到了！',
     },
     {
       amount: '¥1.00',
       mood: 'sweat',
-      bubble: '“不是，你真当我没写规则限制啊？”',
-      sub: '规则已被无视',
+      bubble: '“嘶……手劲还真不小，连我封条都能撕开，有点本事啊。”',
+      sub: '撕封条强开',
     },
     {
       amount: '¥2.33',
       mood: 'beg',
-      bubble: '“行行行，算你厉害，最后一个大的归你。”',
+      bubble: '“服了服了，既机灵又有耐心——好吧，最后一个大的留给你，这次真不逗你了！”',
       sub: '压轴留给你',
     },
   ];
@@ -4841,22 +5329,76 @@ window.Acts1to3 = (function () {
   let openCount = 0;
   let pickStartTs = 0;
   let flipCooldownUntil = 0;
-  let dodgeUsed = false;
+  let dodgeCount = 0;
+  let fleeingCardId = null;
+  let fleePos = null;
+  let sealState = 'none'; // none | sealed | ripped
+  let sealedCardId = null;
+  let act1RoundToken = 0;
+  let act1Timers = new Set();
   let idleTimer = null;
   let idleTimer2 = null;
   let holdRaf = null;
   let holdStartTs = 0;
   let holdingActive = false;
+  let holdPointerId = null;
+  let holdBlurHandler = null;
   let holdTargetCardId = null;
   let cctvTimers = [];
   let cctvFrameTimer = null;
+  let cctvPlaybackSpeed = 1;
+  let cctvNudgeTimer = null;
   let smashCount = 0;
   let smashDone = false;
   let bribeShown = false;
   let smashPaused = false;
+  let smashRoundToken = 0;
+  let smashShatterRaf = null;
+  let smashShatterTimer = null;
   let win98ClockTimer = null;
+  let emergencyTimer = null;
+  let emergencyTickTimer = null;
+  let bsodTimer = null;
+  let emergencyTriggered = false;
   let listenersBound = false;
   const COMIC_WORDS = ['砰！', '哐当！', '咔嚓！', 'DUANG！', '咣！', '裂了！'];
+
+  function scheduleAct1(ms, fn) {
+    const token = act1RoundToken;
+    const id = setTimeout(() => {
+      act1Timers.delete(id);
+      if (token !== act1RoundToken) return;
+      fn();
+    }, ms);
+    act1Timers.add(id);
+    return id;
+  }
+
+  function clearAct1Timers() {
+    act1RoundToken += 1;
+    act1Timers.forEach((id) => clearTimeout(id));
+    act1Timers.clear();
+    clearIdleDanmaku();
+    if (holdRaf) {
+      cancelAnimationFrame(holdRaf);
+      holdRaf = null;
+    }
+    holdingActive = false;
+    holdPointerId = null;
+    if (holdBlurHandler) {
+      window.removeEventListener('blur', holdBlurHandler);
+      holdBlurHandler = null;
+    }
+    const target = $('hold-target');
+    if (target) {
+      target.classList.remove('holding');
+      target.style.pointerEvents = '';
+      target.onpointerdown = null;
+      target.onpointerup = null;
+      target.onpointercancel = null;
+      target.onlostpointercapture = null;
+    }
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -4888,21 +5430,24 @@ window.Acts1to3 = (function () {
     el.classList.add(cls);
   }
 
-  /* 5 槽位居中排布：上排 3 个，下排 2 个，清晰可盯 */
+  /* 5 槽位居中排布：上排 3 个，下排 2 个，兼顾高度与宽度适配 */
   function getSlotCoords(stageW, stageH) {
-    const cardW = Math.min(102, Math.max(78, stageW * 0.27));
+    const maxWByWidth = stageW * 0.27;
+    const maxWByHeight = (stageH - 34) / (2 * 1.48);
+    const cardW = Math.min(102, Math.max(66, Math.min(maxWByWidth, maxWByHeight)));
     const cardH = cardW * 1.48;
-    const gapX = Math.max(12, (stageW - cardW * 3) / 4);
-    const totalTwoRowH = cardH * 2 + 22;
-    const topY = Math.max(6, (stageH - totalTwoRowH) / 2);
-    const botY = topY + cardH + 22;
+    const gapX = Math.max(10, (stageW - cardW * 3) / 4);
+    const rowGap = Math.min(22, Math.max(10, stageH - cardH * 2 - 12));
+    const totalTwoRowH = cardH * 2 + rowGap;
+    const topY = Math.max(4, (stageH - totalTwoRowH) / 2);
+    const botY = topY + cardH + rowGap;
 
     const topRowX = [
       gapX,
       gapX * 2 + cardW,
       gapX * 3 + cardW * 2,
     ];
-    const botGap = Math.max(20, (stageW - cardW * 2) / 3);
+    const botGap = Math.max(16, (stageW - cardW * 2) / 3);
     const botRowX = [
       botGap,
       botGap * 2 + cardW,
@@ -4922,6 +5467,27 @@ window.Acts1to3 = (function () {
     };
   }
 
+  function updateEscapeDust(stage, pos, cardW, cardH, label) {
+    let dust = $('env-escape-dust');
+    if (!pos) {
+      if (dust) dust.remove();
+      return;
+    }
+    if (!dust) {
+      dust = document.createElement('div');
+      dust.id = 'env-escape-dust';
+      dust.className = 'env-escape-dust';
+      dust.setAttribute('aria-hidden', 'true');
+      dust.innerHTML = '<span></span>';
+      stage.appendChild(dust);
+    }
+    dust.style.width = `${cardW}px`;
+    dust.style.height = `${cardH}px`;
+    dust.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+    const span = dust.querySelector('span');
+    if (span && label) span.textContent = label;
+  }
+
   function layoutEnvelopes() {
     const stage = $('envelope-stage');
     if (!stage) return;
@@ -4929,15 +5495,29 @@ window.Acts1to3 = (function () {
     const h = stage.clientHeight || 340;
     const { cardW, cardH, positions } = getSlotCoords(w, h);
 
+    if (fleeingCardId !== null && fleePos) {
+      const homePos = positions[slots[fleeingCardId]];
+      updateEscapeDust(stage, homePos, cardW, cardH);
+    } else {
+      updateEscapeDust(stage, null);
+    }
+
     ENVELOPE_DEFS.forEach((def) => {
       const card = stage.querySelector(`.envelope-card[data-id="${def.id}"]`);
       if (!card) return;
       card.style.width = `${cardW}px`;
       card.style.height = `${cardH}px`;
       if (card.classList.contains('center-highlight')) {
-        const cx = (w - cardW * 1.24) / 2;
-        const cy = (h - cardH * 1.24) / 2;
+        // CSS scale() 以元素中心为原点，平移应使用未缩放宽高
+        const cx = (w - cardW) / 2;
+        const cy = (h - cardH) / 2;
         card.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(1.24)`;
+        return;
+      }
+      if (fleeingCardId === def.id && fleePos) {
+        const fx = Math.max(4, Math.min(w - cardW - 4, fleePos.rx * w - cardW / 2));
+        const fy = Math.max(2, Math.min(h - cardH - 2, fleePos.ry * h - cardH / 2));
+        card.style.transform = `translate3d(${fx}px, ${fy}px, 0) rotate(${fleePos.rot}deg)`;
         return;
       }
       const pos = positions[slots[def.id]];
@@ -4963,9 +5543,14 @@ window.Acts1to3 = (function () {
           </div>
           <div class="envelope-face envelope-back">
             <img src="./assets/red_packet_cover.webp" alt="2027 红包" draggable="false" />
+            <span class="env-flee-tag" aria-hidden="true">跑路咯~ 🏃</span>
+            <div class="env-seal-tape" aria-hidden="true">老板封条 · 严禁拆封</div>
           </div>
         </div>
       `;
+      card.addEventListener('animationend', (e) => {
+        if (e.animationName === 'glintFlash') card.classList.remove('glint');
+      });
       card.addEventListener('click', () => handleEnvelopeTap(def.id));
       if (window.FxEngine) window.FxEngine.bindHoloCard(card);
       stage.appendChild(card);
@@ -4998,6 +5583,8 @@ window.Acts1to3 = (function () {
   function spawnDanmaku(text) {
     const layer = $('act1-danmaku');
     if (!layer) return;
+    // 只保留最新一条弹幕，避免连点叠成一坨遮挡台词
+    layer.innerHTML = '';
     const item = document.createElement('div');
     item.className = 'danmaku-item';
     item.textContent = text;
@@ -5060,17 +5647,17 @@ window.Acts1to3 = (function () {
       if (step.line) setAct1Boss('smug', step.line);
       layoutEnvelopes();
       idx += 1;
-      setTimeout(doSwap, 620);
+      scheduleAct1(620, doSwap);
     };
 
-    setTimeout(doSwap, 650);
+    scheduleAct1(650, doSwap);
   }
 
   function handleEnvelopeTap(cardId) {
     if (phase !== 'picking') return;
     if (openedIds.has(cardId)) return;
     const now = performance.now();
-    // 850ms 防连点节拍锁，让每句吐槽都能被看清！
+    // 防连点节拍锁，让每句吐槽都能被看清！
     if (now < flipCooldownUntil) return;
 
     window.AudioEngine.init();
@@ -5079,24 +5666,125 @@ window.Acts1to3 = (function () {
     const card = document.querySelector(`.envelope-card[data-id="${cardId}"]`);
     if (!card) return;
 
-    // 第 4 张顽皮闪避整蛊：首次点它会突然跳开戏弄一下！
-    if (openCount === 3 && !dodgeUsed) {
-      dodgeUsed = true;
-      flipCooldownUntil = now + 520;
-      const other = ENVELOPE_DEFS.find((d) => !openedIds.has(d.id) && d.id !== cardId);
-      if (other) {
-        const tmp = slots[cardId];
-        slots[cardId] = slots[other.id];
-        slots[other.id] = tmp;
-        card.classList.add('dodge-jump');
-        layoutEnvelopes();
-        setTimeout(() => card.classList.remove('dodge-jump'), 360);
+    // 第 2 张：明显逃离原槽位 + 留烟尘残影 + 嘲讽，抓到它第三次才开出并夸她反应灵！
+    if (openCount === 1 && dodgeCount < 2) {
+      if (fleeingCardId !== null && cardId !== fleeingCardId) {
+        const fc = document.querySelector(`.envelope-card[data-id="${fleeingCardId}"]`);
+        if (fc) {
+          fc.classList.remove('glint');
+          void fc.offsetWidth;
+          fc.classList.add('glint');
+        }
+        window.AudioEngine.playTauntPop();
+        setAct1Boss('smug', '“别点别的呀！刚才溜走那张正得意呢，快追它！”');
+        return;
       }
+      dodgeCount += 1;
+      flipCooldownUntil = now + 520;
+      if (dodgeCount === 1) {
+        // 首次尝试违规立刻关闭老实人分支并准确记录首次违规用时
+        $('btn-honest-accept').classList.add('hidden');
+        $('honest-modal').classList.add('hidden');
+        window.gameState.firstViolationSec = Number(((now - pickStartTs) / 1000).toFixed(2));
+        window.gameState.violationCount = 1;
+      }
+
+      const stage = $('envelope-stage');
+      const sw = stage.clientWidth || 340;
+      const sh = stage.clientHeight || 340;
+      const { cardW, cardH, positions } = getSlotCoords(sw, sh);
+      const homePos = positions[slots[cardId]];
+      const isLeft = homePos.x + cardW / 2 < sw / 2;
+
+      fleeingCardId = cardId;
+      // 跳向与原槽位明显错开的空旷位置（绝不与另一张背面红包互换导致看不出逃跑）
+      if (dodgeCount === 1) {
+        fleePos = {
+          rx: isLeft ? 0.80 : 0.20,
+          ry: 0.78,
+          rot: isLeft ? 10 : -10,
+        };
+      } else {
+        fleePos = {
+          rx: 0.50,
+          ry: 0.48,
+          rot: isLeft ? -11 : 11,
+        };
+      }
+      const fleeTag = card.querySelector('.env-flee-tag');
+      if (fleeTag) fleeTag.textContent = dodgeCount === 1 ? '跑路咯~ 🏃' : '抓不着~ 😜';
+      card.classList.remove('wobble');
+      card.classList.add('fleeing');
+      updateEscapeDust(stage, homePos, cardW, cardH, dodgeCount === 1 ? '💨 嗖！溜了！' : '💨 又溜了！');
+      layoutEnvelopes();
       window.AudioEngine.playTauntPop();
       window.haptic([20, 20, 20]);
-      setAct1Boss('smug', '“哈哈哈哈抓不着！还想翻？门都没有！”');
-      spawnDanmaku('就差一点点~ 再点它一下试试！');
+      if (dodgeCount === 1) {
+        setAct1Boss('smug', '“哈哈哈哈我就知道你不遵守规则！说好限选一个，手怎么这么快啊？”');
+        spawnDanmaku('逃跑成功！有本事你再追一次呀~');
+      } else {
+        setAct1Boss('smug', '“还追？抓不着抓不着，气不气~ （下次不跑了啦）”');
+        spawnDanmaku('最后一次！快抓它！');
+      }
       return;
+    }
+
+    // 追到逃跑中的第 2 张后，复位到槽位并清除残影，再继续开牌
+    if (openCount === 1 && fleeingCardId !== null) {
+      if (cardId !== fleeingCardId) {
+        const fc = document.querySelector(`.envelope-card[data-id="${fleeingCardId}"]`);
+        if (fc) {
+          fc.classList.remove('glint');
+          void fc.offsetWidth;
+          fc.classList.add('glint');
+        }
+        window.AudioEngine.playTauntPop();
+        setAct1Boss('smug', '“就在眼前咯，点那张跳出来的才能抓到！”');
+        return;
+      }
+      const stage = $('envelope-stage');
+      card.classList.remove('fleeing');
+      fleeingCardId = null;
+      fleePos = null;
+      updateEscapeDust(stage, null);
+      layoutEnvelopes();
+    }
+
+    // 第 3 张：不逃了！换新花样——当场贴上“老板封条”，必须撕同一张封条才能打开！
+    if (openCount === 2 && sealState !== 'ripped') {
+      if (sealState === 'none') {
+        sealState = 'sealed';
+        sealedCardId = cardId;
+        flipCooldownUntil = now + 600;
+        card.classList.remove('wobble');
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+        card.classList.add('sealed');
+        window.AudioEngine.playStampSlam();
+        window.haptic([35, 25]);
+        setAct1Boss('smug', '“不逃了不逃了，直接给你贴封条！真以为能硬撕开？”');
+        spawnDanmaku('再点一次贴了封条的那张，硬撕开它！');
+        return;
+      }
+      if (sealState === 'sealed') {
+        if (cardId !== sealedCardId) {
+          const lockedEl = document.querySelector(`.envelope-card[data-id="${sealedCardId}"]`);
+          if (lockedEl) {
+            lockedEl.classList.remove('glint');
+            void lockedEl.offsetWidth;
+            lockedEl.classList.add('glint');
+          }
+          window.AudioEngine.playTauntPop();
+          setAct1Boss('smug', '“别想绕开！先把贴了封条的那张撕开！”');
+          return;
+        }
+        sealState = 'ripped';
+        card.classList.remove('sealed');
+        window.AudioEngine.playPaperRip();
+        window.haptic([45, 30, 45]);
+        triggerShake($('envelope-stage'), 'sm');
+        // 继续往下走打开 ¥1.00 并夸奖！
+      }
     }
 
     flipCooldownUntil = now + 850;
@@ -5106,6 +5794,11 @@ window.Acts1to3 = (function () {
       openedIds.add(cardId);
       openCount = 5;
       window.gameState.violationCount = 4;
+      const vBadge5 = $('act1-violation-badge');
+      if (vBadge5) {
+        vBadge5.textContent = '违规 ×4';
+        vBadge5.classList.remove('hidden');
+      }
       holdTargetCardId = cardId;
       phase = 'holding';
 
@@ -5113,9 +5806,9 @@ window.Acts1to3 = (function () {
       layoutEnvelopes();
       setAct1Boss('beg', '“好吧……最后一个真的归你，长按拆开吧。”');
 
-      setTimeout(() => {
-        openHoldOverlay();
-      }, 600);
+      scheduleAct1(600, () => {
+        if (phase === 'holding') openHoldOverlay();
+      });
       return;
     }
 
@@ -5130,18 +5823,20 @@ window.Acts1to3 = (function () {
       $('btn-honest-accept').classList.remove('hidden');
       // 停顿超过 2.8 秒飘出挑衅弹幕，继续诱导违规
       idleTimer = setTimeout(() => {
-        if (phase === 'picking' && openCount === 1) {
+        if (phase === 'picking' && openCount === 1 && dodgeCount === 0) {
           spawnDanmaku('怎么停手了？规矩是死的，人是活的呀……');
           window.AudioEngine.playTauntPop();
         }
       }, 2800);
       idleTimer2 = setTimeout(() => {
-        if (phase === 'picking' && openCount === 1) {
+        if (phase === 'picking' && openCount === 1 && dodgeCount === 0) {
           spawnDanmaku('旁边那个鼓鼓囊囊的，真的不手贱点一下？');
         }
       }, 5400);
     } else if (openCount === 2) {
-      window.gameState.firstViolationSec = Number(((now - pickStartTs) / 1000).toFixed(2));
+      if (window.gameState.firstViolationSec == null) {
+        window.gameState.firstViolationSec = Number(((now - pickStartTs) / 1000).toFixed(2));
+      }
       window.gameState.violationCount = 1;
       $('btn-honest-accept').classList.add('hidden');
       if (vBadge) {
@@ -5171,8 +5866,10 @@ window.Acts1to3 = (function () {
       if (remaining) {
         const lastEl = document.querySelector(`.envelope-card[data-id="${remaining.id}"]`);
         if (lastEl) {
+          lastEl.classList.remove('glint');
+          void lastEl.offsetWidth;
           lastEl.classList.add('center-highlight', 'glint');
-          setTimeout(layoutEnvelopes, 180);
+          scheduleAct1(180, layoutEnvelopes);
         }
       }
     }
@@ -5211,12 +5908,32 @@ window.Acts1to3 = (function () {
     ring.style.strokeDashoffset = String(CIRC);
     tip.textContent = '最后一个大的归你，长按 2.2 秒拆开！';
     sub.textContent = '按住不放，蓄力开启 ¥888.88！';
+    target.style.pointerEvents = '';
     overlay.classList.remove('hidden');
+
+    const cancelHold = (e) => {
+      if (!holdingActive) return;
+      if (e && e.pointerId != null && holdPointerId !== null && e.pointerId !== holdPointerId) return;
+      holdingActive = false;
+      holdPointerId = null;
+      target.classList.remove('holding');
+      if (holdRaf) {
+        cancelAnimationFrame(holdRaf);
+        holdRaf = null;
+      }
+      window.AudioEngine.stopHeartbeatAbrupt();
+      ring.style.strokeDashoffset = String(CIRC);
+      sub.textContent = '手松太早啦！再长按满 2.2 秒！';
+    };
 
     const startHold = (e) => {
       e.preventDefault();
-      if (holdingActive) return;
+      if (phase !== 'holding' || holdingActive) return;
       holdingActive = true;
+      holdPointerId = e.pointerId ?? null;
+      if (holdPointerId !== null && typeof target.setPointerCapture === 'function') {
+        try { target.setPointerCapture(holdPointerId); } catch (_) {}
+      }
       holdStartTs = performance.now();
       target.classList.add('holding');
       window.AudioEngine.init();
@@ -5224,7 +5941,7 @@ window.Acts1to3 = (function () {
       window.haptic(20);
 
       const step = (now) => {
-        if (!holdingActive) return;
+        if (!holdingActive || phase !== 'holding') return;
         const elapsed = now - holdStartTs;
         const p = Math.min(1, elapsed / 2200);
         ring.style.strokeDashoffset = String(CIRC * (1 - p));
@@ -5246,27 +5963,35 @@ window.Acts1to3 = (function () {
       holdRaf = requestAnimationFrame(step);
     };
 
-    const cancelHold = () => {
-      if (!holdingActive) return;
-      holdingActive = false;
-      target.classList.remove('holding');
-      if (holdRaf) cancelAnimationFrame(holdRaf);
-      window.AudioEngine.stopHeartbeatAbrupt();
-      ring.style.strokeDashoffset = String(CIRC);
-      sub.textContent = '手松太早啦！再长按满 2.2 秒！';
-    };
+    if (holdBlurHandler) window.removeEventListener('blur', holdBlurHandler);
+    holdBlurHandler = () => cancelHold(null);
+    window.addEventListener('blur', holdBlurHandler);
 
     target.onpointerdown = startHold;
     target.onpointerup = cancelHold;
     target.onpointercancel = cancelHold;
+    target.onlostpointercapture = cancelHold;
     target.oncontextmenu = (e) => e.preventDefault();
   }
 
   function finishHoldReveal() {
     holdingActive = false;
-    if (holdRaf) cancelAnimationFrame(holdRaf);
+    holdPointerId = null;
+    if (holdRaf) {
+      cancelAnimationFrame(holdRaf);
+      holdRaf = null;
+    }
+    if (holdBlurHandler) {
+      window.removeEventListener('blur', holdBlurHandler);
+      holdBlurHandler = null;
+    }
     const target = $('hold-target');
     target.classList.remove('holding');
+    target.style.pointerEvents = 'none';
+    target.onpointerdown = null;
+    target.onpointerup = null;
+    target.onpointercancel = null;
+    target.onlostpointercapture = null;
 
     // 0.45s 骤静黑屏反差！让期待坠落
     window.AudioEngine.stopHeartbeatAbrupt();
@@ -5278,14 +6003,14 @@ window.Acts1to3 = (function () {
     const nextBtn = $('btn-to-act2-taunt');
     nextBtn.disabled = true;
 
-    setTimeout(() => {
+    scheduleAct1(450, () => {
       $('hold-overlay').classList.add('hidden');
       $('paper-reveal-modal').classList.remove('hidden');
       // 停留 1.1 秒让笑点落地再放行按钮
-      setTimeout(() => {
+      scheduleAct1(1100, () => {
         nextBtn.disabled = false;
-      }, 1100);
-    }, 450);
+      });
+    });
   }
 
   /* ---------- 第二幕：挑衅结算 / 黑白监控 / 10连砸机 ---------- */
@@ -5303,6 +6028,23 @@ window.Acts1to3 = (function () {
       clearInterval(cctvFrameTimer);
       cctvFrameTimer = null;
     }
+    if (cctvNudgeTimer) {
+      clearTimeout(cctvNudgeTimer);
+      cctvNudgeTimer = null;
+    }
+  }
+
+  function clearAct2Resources() {
+    smashRoundToken += 1;
+    clearCctvTimers();
+    if (smashShatterRaf !== null) {
+      cancelAnimationFrame(smashShatterRaf);
+      smashShatterRaf = null;
+    }
+    if (smashShatterTimer !== null) {
+      clearTimeout(smashShatterTimer);
+      smashShatterTimer = null;
+    }
   }
 
   function runCctvTimeline() {
@@ -5311,8 +6053,12 @@ window.Acts1to3 = (function () {
     const speed = $('cctv-speed');
     const zoomBox = $('cctv-zoom-box');
     const envsRow = document.querySelector('.cctv-envelopes');
+    const flashlight = $('cctv-flashlight');
+    const shutterFlash = $('cctv-shutter-flash');
+    const slipup = $('cctv-boss-slipup');
     const hand = $('cctv-sneaky-hand');
     const grabGroup = $('hand-grab-group');
+    const billGroup = $('hand-bill-group');
     const peaceGroup = $('hand-peace-group');
     const targetEnv = $('cctv-target-env');
     const envText = $('cctv-env-text');
@@ -5327,10 +6073,14 @@ window.Acts1to3 = (function () {
     screen.classList.remove('stamp-color');
     stage.classList.remove('zoomed');
     zoomBox.classList.add('hidden');
+    if (flashlight) flashlight.classList.add('hidden');
+    if (shutterFlash) shutterFlash.classList.add('hidden');
+    if (slipup) slipup.classList.add('hidden');
     if (envsRow) envsRow.classList.add('shuffling');
     if ($('cctv-glitch-bar')) $('cctv-glitch-bar').classList.add('hidden');
     hand.className = 'cctv-sneaky-hand';
     grabGroup.setAttribute('opacity', '1');
+    if (billGroup) billGroup.setAttribute('opacity', '0');
     peaceGroup.setAttribute('opacity', '0');
     targetEnv.style.opacity = '1';
     envText.textContent = '¥888.88';
@@ -5341,26 +6091,31 @@ window.Acts1to3 = (function () {
     speed.textContent = '1.0x';
     caption.textContent = '正在回放 23:58:14 洗牌监控录像...';
     window.AudioEngine.playCctvStatic(0.75);
-    let frameNo = 1;
+    let frameFloat = 1;
+    cctvPlaybackSpeed = 1;
     cctvFrameTimer = setInterval(() => {
-      frameNo += 1;
+      if (cctvPlaybackSpeed <= 0) return;
+      frameFloat += cctvPlaybackSpeed;
       const fEl = $('cctv-frame');
-      if (fEl) fEl.textContent = `F:${String(frameNo).padStart(4, '0')}`;
+      if (fEl) fEl.textContent = `F:${String(Math.floor(frameFloat)).padStart(4, '0')}`;
     }, 66);
 
     cctvTimers.push(setTimeout(() => {
       if (envsRow) envsRow.classList.remove('shuffling');
+      cctvPlaybackSpeed = 0;
       speed.textContent = 'PAUSE';
-      caption.textContent = '!! 等等！定格！桌底是不是有什么东西动了一下？！';
+      caption.textContent = '!! 等等！定格！桌底暗格动了一下 !!';
       zoomBox.classList.remove('hidden');
+      if (flashlight) flashlight.classList.remove('hidden');
       if ($('cctv-glitch-bar')) $('cctv-glitch-bar').classList.remove('hidden');
       stage.classList.add('zoomed');
       window.AudioEngine.playCctvStatic(0.45);
     }, 1800));
 
     cctvTimers.push(setTimeout(() => {
+      cctvPlaybackSpeed = 0.25;
       speed.textContent = '0.25x 慢动作';
-      caption.textContent = '一只鬼鬼祟祟的手从桌底伸了出来……';
+      caption.textContent = '一只鬼鬼祟祟的手从暗格伸了出来……';
       if ($('cctv-glitch-bar')) $('cctv-glitch-bar').classList.add('hidden');
       hand.classList.add('reach');
       bossPeek.classList.add('show');
@@ -5369,22 +6124,29 @@ window.Acts1to3 = (function () {
     cctvTimers.push(setTimeout(() => {
       envText.textContent = '白纸条';
       targetEnv.style.opacity = '0.6';
+      if (billGroup) billGroup.setAttribute('opacity', '1');
       caption.textContent = '精准抽走 ¥888.88，还塞了张白纸！';
-    }, 4900));
+    }, 4850));
 
     cctvTimers.push(setTimeout(() => {
       grabGroup.setAttribute('opacity', '0');
       peaceGroup.setAttribute('opacity', '1');
       hand.classList.remove('reach');
       hand.classList.add('peace');
-      caption.textContent = '缩回去前居然还对着镜头比了个耶 ✌️！！';
-      window.AudioEngine.playTauntPop();
-    }, 6200));
+      if (shutterFlash) {
+        shutterFlash.classList.remove('hidden');
+        void shutterFlash.offsetWidth;
+      }
+      window.AudioEngine.playCameraShutter();
+      caption.textContent = '咔嚓！缩回去前居然还对着镜头比了个耶 ✌️！！';
+    }, 6100));
 
     cctvTimers.push(setTimeout(() => {
+      cctvPlaybackSpeed = 0;
       hand.classList.remove('peace');
       hand.classList.add('retreat');
       zoomBox.classList.add('hidden');
+      if (flashlight) flashlight.classList.add('hidden');
       screen.classList.add('stamp-color');
       stamp.classList.remove('hidden');
       requestAnimationFrame(() => stamp.classList.add('slammed'));
@@ -5392,11 +6154,13 @@ window.Acts1to3 = (function () {
       window.haptic([45, 30, 60]);
       triggerShake(screen, 'md');
       caption.textContent = `证据确凿！嫌疑人：${window.CONFIG.myName}`;
-    }, 7800));
+    }, 7600));
 
     cctvTimers.push(setTimeout(() => {
+      if (slipup) slipup.classList.remove('hidden');
       toSmashBtn.classList.remove('hidden');
-    }, 8500));
+      window.AudioEngine.playTauntPop();
+    }, 8450));
   }
 
   function startCctvPlayback() {
@@ -5417,6 +6181,15 @@ window.Acts1to3 = (function () {
   }
 
   function resetSmashScene() {
+    smashRoundToken += 1;
+    if (smashShatterRaf !== null) {
+      cancelAnimationFrame(smashShatterRaf);
+      smashShatterRaf = null;
+    }
+    if (smashShatterTimer !== null) {
+      clearTimeout(smashShatterTimer);
+      smashShatterTimer = null;
+    }
     smashCount = 0;
     smashDone = false;
     bribeShown = false;
@@ -5430,7 +6203,9 @@ window.Acts1to3 = (function () {
     if ($('smash-bribe-modal')) $('smash-bribe-modal').classList.add('hidden');
     if ($('bribe-feedback')) $('bribe-feedback').classList.add('hidden');
     if ($('btn-bribe-fake')) $('btn-bribe-fake').classList.remove('btn-bribe-shrunk');
+    if ($('machine-pc-peek')) $('machine-pc-peek').classList.remove('show', 'bright');
     $('machine-wrap').classList.remove('tilted');
+    if ($('machine-shake-inner')) $('machine-shake-inner').classList.remove('shake-sm', 'shake-md', 'shake-lg');
     $('machine-panel').classList.remove('broken');
     $('machine-wires').classList.add('hidden');
     $('machine-boss-behind').classList.remove('peek');
@@ -5459,6 +6234,7 @@ window.Acts1to3 = (function () {
   }
 
   function runGlassShatterAndEnterAct3() {
+    const token = smashRoundToken;
     const cvs = $('smash-canvas');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = cvs.clientWidth || window.innerWidth;
@@ -5489,8 +6265,11 @@ window.Acts1to3 = (function () {
     }
 
     const start = performance.now();
+    let lastTs = start;
     const tick = (now) => {
-      const dt = 0.016;
+      if (token !== smashRoundToken) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
       const elapsed = now - start;
       ctx.clearRect(0, 0, w, h);
 
@@ -5518,16 +6297,20 @@ window.Acts1to3 = (function () {
       });
 
       if (elapsed < 1180) {
-        requestAnimationFrame(tick);
+        smashShatterRaf = requestAnimationFrame(tick);
       } else {
+        smashShatterRaf = null;
         ctx.clearRect(0, 0, w, h);
-        // 短暂暗屏 0.3s 切入第三幕
-        setTimeout(() => {
+        // 短暂暗屏 0.26s 切入第三幕（绑定本轮 token 与 sceneleave 取消）
+        smashShatterTimer = setTimeout(() => {
+          smashShatterTimer = null;
+          if (token !== smashRoundToken) return;
+          if (!$('act2-smash').classList.contains('active') || !$('scene-act2').classList.contains('active')) return;
           openAct3Desktop();
         }, 260);
       }
     };
-    requestAnimationFrame(tick);
+    smashShatterRaf = requestAnimationFrame(tick);
   }
 
   function spawnSmashHammerFx(stageNum) {
@@ -5569,10 +6352,11 @@ window.Acts1to3 = (function () {
     $('smash-meter-fill').style.width = `${pct}%`;
 
     const machine = $('machine-wrap');
+    const machineShake = $('machine-shake-inner') || machine;
     const bg = $('smash-bg');
     window.AudioEngine.playSmashHit(smashCount);
     window.haptic(smashCount >= 10 ? [40, 25, 60] : 28);
-    triggerShake(machine, smashCount >= 8 ? 'lg' : 'md');
+    triggerShake(machineShake, smashCount >= 8 ? 'lg' : 'md');
     if (smashCount >= 5) triggerShake(bg, 'sm');
     spawnSmashHammerFx(smashCount);
 
@@ -5601,6 +6385,9 @@ window.Acts1to3 = (function () {
       if ($('smash-bribe-modal')) $('smash-bribe-modal').classList.remove('hidden');
       return;
     }
+    if (smashCount >= 4 && $('machine-pc-peek')) {
+      $('machine-pc-peek').classList.add('show');
+    }
     if (smashCount >= 6) {
       document.querySelector('.crack-layer[data-stage="2"]').setAttribute('opacity', '1');
       $('machine-boss-behind').classList.add('peek');
@@ -5609,6 +6396,7 @@ window.Acts1to3 = (function () {
       document.querySelector('.crack-layer[data-stage="3"]').setAttribute('opacity', '1');
       $('machine-panel').classList.add('broken');
       $('machine-wires').classList.remove('hidden');
+      if ($('machine-pc-peek')) $('machine-pc-peek').classList.add('bright');
     }
     if (smashCount >= 10) {
       machine.classList.add('tilted');
@@ -5633,13 +6421,82 @@ window.Acts1to3 = (function () {
     el.textContent = `${hh}:${mm}`;
   }
 
+  function clearWin98Emergency() {
+    if (emergencyTimer) { clearTimeout(emergencyTimer); emergencyTimer = null; }
+    if (emergencyTickTimer) { clearInterval(emergencyTickTimer); emergencyTickTimer = null; }
+    if (bsodTimer) { clearTimeout(bsodTimer); bsodTimer = null; }
+    if ($('win98-emergency')) $('win98-emergency').classList.add('hidden');
+    if ($('win98-bsod')) $('win98-bsod').classList.add('hidden');
+  }
+
+  function clearAct3Resources() {
+    clearWin98Emergency();
+    if (win98ClockTimer) {
+      clearInterval(win98ClockTimer);
+      win98ClockTimer = null;
+    }
+    if (window.FxEngine) window.FxEngine.stop('win98Stars');
+  }
+
+  function syncWin98Backdrop() {
+    const bd = $('win98-modal-backdrop');
+    if (!bd) return;
+    const anyOpen = ['win98-window', 'win98-error-dialog', 'win98-vault-hint']
+      .some((id) => {
+        const el = $(id);
+        return el && !el.classList.contains('hidden');
+      });
+    bd.classList.toggle('hidden', !anyOpen);
+  }
+
+  function closeAllWin98Dialogs() {
+    ['win98-window', 'win98-error-dialog', 'win98-vault-hint'].forEach((id) => {
+      const el = $(id);
+      if (el) el.classList.add('hidden');
+    });
+    syncWin98Backdrop();
+  }
+
+  function triggerBossInspection() {
+    if (emergencyTriggered) return;
+    if (!$('scene-act3').classList.contains('active')) return;
+    emergencyTriggered = true;
+    const em = $('win98-emergency');
+    const tEl = $('win98-em-timer');
+    const bossEl = $('win98-em-boss');
+    if (!em || !tEl) return;
+    if (bossEl) bossEl.textContent = window.CONFIG.myName;
+    let leftMs = 5000;
+    tEl.textContent = '5.0s';
+    em.classList.remove('hidden');
+    window.AudioEngine.playSpotlightAlarm();
+    window.haptic([40, 30, 40]);
+
+    emergencyTickTimer = setInterval(() => {
+      leftMs -= 100;
+      if (leftMs <= 0) {
+        clearInterval(emergencyTickTimer);
+        emergencyTickTimer = null;
+        em.classList.add('hidden');
+        window.gameState.caughtCount = (window.gameState.caughtCount || 0) + 1;
+        window.AudioEngine.playTauntPop();
+        window.showToast(`抓包！${window.CONFIG.myName}发现了你在偷看电脑！快冲进金库！`, 2800);
+        return;
+      }
+      tEl.textContent = `${(leftMs / 1000).toFixed(1)}s`;
+    }, 100);
+  }
+
   function openAct3Desktop() {
+    clearAct3Resources();
+    emergencyTriggered = false;
     window.App.showScene('scene-act3');
-    $('win98-window').classList.add('hidden');
+    closeAllWin98Dialogs();
     if ($('win98-start-menu')) $('win98-start-menu').classList.add('hidden');
-    if ($('win98-error-dialog')) $('win98-error-dialog').classList.add('hidden');
-    if ($('win98-vault-hint')) $('win98-vault-hint').classList.add('hidden');
-    if ($('win98-balloon')) $('win98-balloon').classList.remove('hidden');
+    if ($('win98-balloon')) {
+      $('win98-balloon').textContent = `🕵️ 发现${window.CONFIG.myName}的私人主机！先翻翻桌上的罪证再开金库吧~`;
+      $('win98-balloon').classList.remove('hidden');
+    }
     document.querySelectorAll('.win98-icon').forEach((el) => el.classList.remove('visited'));
     $('win98-task-owner').textContent = `${window.CONFIG.myName}的私人电脑`;
     updateWin98Clock();
@@ -5661,23 +6518,27 @@ window.Acts1to3 = (function () {
     window.AudioEngine.playWin98Click();
     if ($('win98-start-menu')) $('win98-start-menu').classList.add('hidden');
     if (kind === 'destroy') {
+      closeAllWin98Dialogs();
       window.AudioEngine.playWin98Error();
       window.haptic([30, 30, 30]);
       if ($('win98-error-dialog')) $('win98-error-dialog').classList.remove('hidden');
+      syncWin98Backdrop();
       return;
     }
     if (kind === 'vault') {
       const hasReadEvidence = window.gameState.filesOpened.includes('plan') || window.gameState.filesOpened.includes('log');
       if (!forceVault && !hasReadEvidence) {
+        closeAllWin98Dialogs();
         window.AudioEngine.playTauntPop();
         if ($('win98-vault-hint')) $('win98-vault-hint').classList.remove('hidden');
+        syncWin98Backdrop();
         return;
       }
       if (!window.gameState.filesOpened.includes('vault')) {
         window.gameState.filesOpened.push('vault');
       }
-      if (win98ClockTimer) clearInterval(win98ClockTimer);
-      if (window.FxEngine) window.FxEngine.stop('win98Stars');
+      closeAllWin98Dialogs();
+      clearAct3Resources();
       window.Acts4to5.enterHackStage();
       return;
     }
@@ -5689,6 +6550,9 @@ window.Acts1to3 = (function () {
     if (iconEl) iconEl.classList.add('visited');
     if ($('win98-balloon') && (kind === 'plan' || kind === 'log')) {
       $('win98-balloon').textContent = '证据已到手！现在可以点【老板私人金库.exe】算账了！';
+      if (!emergencyTriggered && !emergencyTimer) {
+        emergencyTimer = setTimeout(triggerBossInspection, 3000);
+      }
     }
 
     const win = $('win98-window');
@@ -5752,7 +6616,10 @@ window.Acts1to3 = (function () {
       `;
     }
 
+    closeAllWin98Dialogs();
     win.classList.remove('hidden');
+    body.scrollTop = 0;
+    syncWin98Backdrop();
   }
 
   /* ---------- 事件绑定与初始化 ---------- */
@@ -5791,7 +6658,7 @@ window.Acts1to3 = (function () {
     $('btn-start-shuffle').addEventListener('click', startShuffleSequence);
 
     $('btn-honest-accept').addEventListener('click', () => {
-      if (openCount !== 1) return;
+      if (openCount !== 1 || dodgeCount > 0) return;
       window.AudioEngine.playTauntPop();
       clearIdleDanmaku();
       $('honest-modal').classList.remove('hidden');
@@ -5802,7 +6669,7 @@ window.Acts1to3 = (function () {
       setAct1Boss('smug', '“这才对嘛！继续点继续点，别客气！”');
     });
     $('btn-honest-cctv').addEventListener('click', () => {
-      if (openCount !== 1) return;
+      if (openCount !== 1 || dodgeCount > 0) return;
       window.AudioEngine.playTap();
       window.gameState.isHonestBranch = true;
       window.gameState.violationCount = 0;
@@ -5831,8 +6698,14 @@ window.Acts1to3 = (function () {
       const fb = $('taunt-feedback');
       fb.textContent = '哈哈哈哈真忍了？不行不行，我演了半天戏你倒是查监控啊！';
       fb.classList.remove('hidden');
-      $('btn-open-cctv').classList.add('btn-nudge');
-      triggerShake($('btn-open-cctv'), 'sm');
+      const cctvBtn = $('btn-open-cctv');
+      cctvBtn.classList.remove('btn-nudge');
+      triggerShake(cctvBtn, 'sm');
+      if (cctvNudgeTimer) clearTimeout(cctvNudgeTimer);
+      cctvNudgeTimer = setTimeout(() => {
+        cctvNudgeTimer = null;
+        if ($('act2-taunt').classList.contains('active')) cctvBtn.classList.add('btn-nudge');
+      }, 380);
     });
     $('btn-open-cctv').addEventListener('click', () => {
       window.AudioEngine.playTap();
@@ -5840,6 +6713,7 @@ window.Acts1to3 = (function () {
     });
     $('btn-to-smash').addEventListener('click', () => {
       window.AudioEngine.playTap();
+      clearCctvTimers();
       resetSmashScene();
       showAct2Subview('act2-smash');
     });
@@ -5873,6 +6747,7 @@ window.Acts1to3 = (function () {
     $('btn-win98-close').addEventListener('click', () => {
       window.AudioEngine.playWin98Click();
       $('win98-window').classList.add('hidden');
+      syncWin98Backdrop();
     });
     $('btn-win98-open-vault').addEventListener('click', () => {
       openWin98File('vault');
@@ -5882,6 +6757,16 @@ window.Acts1to3 = (function () {
       const menu = $('win98-start-menu');
       if (menu) menu.classList.toggle('hidden');
     });
+    const desktop = document.querySelector('.win98-desktop');
+    if (desktop) {
+      desktop.addEventListener('pointerdown', (e) => {
+        const menu = $('win98-start-menu');
+        if (!menu || menu.classList.contains('hidden')) return;
+        const startBtn = $('btn-win98-start');
+        if (menu.contains(e.target) || (startBtn && startBtn.contains(e.target))) return;
+        menu.classList.add('hidden');
+      });
+    }
     document.querySelectorAll('[data-start-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         openWin98File(btn.getAttribute('data-start-action'));
@@ -5890,12 +6775,14 @@ window.Acts1to3 = (function () {
     const closeErr = () => {
       window.AudioEngine.playWin98Click();
       if ($('win98-error-dialog')) $('win98-error-dialog').classList.add('hidden');
+      syncWin98Backdrop();
     };
     if ($('btn-win98-err-close')) $('btn-win98-err-close').addEventListener('click', closeErr);
     if ($('btn-win98-err-ok')) $('btn-win98-err-ok').addEventListener('click', closeErr);
     const closeVaultHint = () => {
       window.AudioEngine.playWin98Click();
       if ($('win98-vault-hint')) $('win98-vault-hint').classList.add('hidden');
+      syncWin98Backdrop();
     };
     if ($('btn-vault-hint-close')) $('btn-vault-hint-close').addEventListener('click', closeVaultHint);
     if ($('btn-vault-read-plan')) {
@@ -5910,6 +6797,26 @@ window.Acts1to3 = (function () {
         openWin98File('vault', true);
       });
     }
+    if ($('btn-win98-bsod')) {
+      $('btn-win98-bsod').addEventListener('click', () => {
+        if (emergencyTickTimer) { clearInterval(emergencyTickTimer); emergencyTickTimer = null; }
+        if ($('win98-emergency')) $('win98-emergency').classList.add('hidden');
+        if ($('win98-bsod')) $('win98-bsod').classList.remove('hidden');
+        window.gameState.bsodDodged = true;
+        window.AudioEngine.playBsodBeep();
+        window.haptic([25, 30]);
+        if (bsodTimer) clearTimeout(bsodTimer);
+        bsodTimer = setTimeout(() => {
+          bsodTimer = null;
+          if ($('win98-bsod')) $('win98-bsod').classList.add('hidden');
+          if (!$('scene-act3').classList.contains('active')) return;
+          window.showToast(`躲过查岗！${window.CONFIG.myName}以为电脑真死机走开了~`, 2600);
+        }, 1800);
+      });
+    }
+    $('scene-act1').addEventListener('sceneleave', clearAct1Timers);
+    $('scene-act2').addEventListener('sceneleave', clearAct2Resources);
+    $('scene-act3').addEventListener('sceneleave', clearAct3Resources);
 
     window.addEventListener('resize', () => {
       if ($('scene-act1').classList.contains('active')) {
@@ -5930,15 +6837,19 @@ window.Acts1to3 = (function () {
   function enterAct1() {
     bindEvents();
     hydrateBossAvatars();
-    clearIdleDanmaku();
-    clearCctvTimers();
-    if (win98ClockTimer) clearInterval(win98ClockTimer);
+    clearAct1Timers();
+    clearAct2Resources();
+    clearAct3Resources();
 
     phase = 'showcase';
     openedIds = new Set();
     openCount = 0;
     flipCooldownUntil = 0;
-    dodgeUsed = false;
+    dodgeCount = 0;
+    fleeingCardId = null;
+    fleePos = null;
+    sealState = 'none';
+    sealedCardId = null;
     holdingActive = false;
     holdTargetCardId = null;
 
@@ -5991,7 +6902,7 @@ window.Acts1to3 = (function () {
 
 
 /* ===== acts-4-5.js ===== */
-/* 《2027 · 不太正规的红包领取中心》V3.0 导演剪辑版 · 金库失控与赔偿小票 */
+/* 《2027 · 不太正规的红包领取中心》V4.0 Risk & Story Edition · 金库失控与赔偿小票 */
 window.Acts4to5 = (function () {
   'use strict';
 
@@ -6090,6 +7001,8 @@ window.Acts4to5 = (function () {
     const input = $('input-hack-amount');
     const confirm = $('btn-hack-confirm');
     const next = $('btn-hack-next');
+    const firewall = $('hack-firewall-locks');
+    let brokenCount = 0;
     const shell = document.querySelector('.hack-shell');
     input.value = '';
     input.readOnly = false;
@@ -6098,6 +7011,25 @@ window.Acts4to5 = (function () {
     hidden('btn-hack-next', true);
     hidden('hack-chains', true);
     hidden('hack-alarm-banner', true);
+    hidden('hack-firewall-locks', true);
+    firewall.querySelectorAll('.fw-lock-btn').forEach((lock, idx) => {
+      lock.classList.remove('broken');
+      lock.disabled = false;
+      lock.textContent = '🔒 锁 ' + (idx + 1);
+      stage.on(lock, 'click', () => {
+        if (!confirm.disabled || lock.disabled) return;
+        lock.classList.add('broken');
+        lock.disabled = true;
+        lock.textContent = '💥 已破';
+        brokenCount++;
+        audio.playSmashHit(brokenCount * 3);
+        window.haptic(30);
+        if (brokenCount === 3) {
+          next.disabled = true;
+          stage.after(260, enterSlotStage);
+        }
+      });
+    });
     shell.classList.remove('alarm');
     $('act4-hack').style.overflowY = 'auto';
     $('act4-hack').scrollTop = 0;
@@ -6129,7 +7061,9 @@ window.Acts4to5 = (function () {
         }
       });
     });
-    stage.on(next, 'click', enterSlotStage);
+    stage.on(next, 'click', () => {
+      if (!next.disabled) enterSlotStage();
+    });
     stage.on(confirm, 'click', () => {
       if (confirm.disabled) return;
       window.gameState.hackInputAmount = input.value;
@@ -6140,15 +7074,20 @@ window.Acts4to5 = (function () {
       $('hack-chains').style.animation = 'readyPop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.35)';
       hidden('hack-chains', false);
       hidden('hack-alarm-banner', false);
+      hidden('hack-firewall-locks', false);
+      firewall.scrollIntoView({ block: 'nearest' });
       audio.playAlarmBuzzer();
       window.haptic([50, 40, 50]);
       $('hack-boss-img').src = window.getBossAvatarSrc('sweat');
-      stage.after(1400, () => {
+      stage.after(1800, () => {
+        if (brokenCount === 3) return;
         next.disabled = false;
         hidden('btn-hack-next', false);
         next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });
-      stage.after(3800, enterSlotStage);
+      stage.after(5500, () => {
+        if (brokenCount < 3) enterSlotStage();
+      });
     });
   }
 
@@ -6393,6 +7332,7 @@ window.Acts4to5 = (function () {
     const grabCap = budget.grabCap;
     Object.assign(gs, {
       grabCents: 0, compCents: budget.comp, bossHitCount: 0, bossKnockoutCount: 0, luckPoints: 0,
+      bombHitCount: 0, caughtCount: gs.caughtCount || 0,
     });
     const timer = $('grab-timer');
     const banner = $('grab-banner');
@@ -6409,11 +7349,22 @@ window.Acts4to5 = (function () {
     hidden('grab-banner', true);
     $('grab-boss-hits').textContent = '暴打老板 0 次';
     const hud = grab.querySelector('.grab-hud');
-    hud.style.marginTop = gs.isReplayMode ? '42px' : '';
     // 连击、双倍、封顶同时出现时徽章可能换行，让横幅跟在最后一行下方。
     Object.assign(banner.style, { position: 'relative', inset: 'auto', margin: '7px 16px 0' });
     const badges = grab.querySelector('.grab-badges');
     hud.style.pointerEvents = badges.style.pointerEvents = 'none';
+
+    let safeTopY = 0;
+    function getSafeTopY() {
+      const canvasRect = canvas.getBoundingClientRect();
+      const bottom = Math.max(hud.getBoundingClientRect().bottom, badges.getBoundingClientRect().bottom,
+        banner.classList.contains('hidden') ? canvasRect.top : banner.getBoundingClientRect().bottom);
+      return clamp(bottom - canvasRect.top, 0, view.h);
+    }
+
+    function itemTopY(r) {
+      return Math.min(view.h - r, Math.max(safeTopY + 26, safeTopY + r));
+    }
 
     const items = [];
     const effects = [];
@@ -6421,6 +7372,15 @@ window.Acts4to5 = (function () {
     let doubleMode = false;
     let crownUntil = 0;
     let bannerUntil = 0;
+    const capMessage = '金库已被搬空！老板宣布破产！剩余金币已自动兑换为 2027 年度好运值。';
+    const sweepMessage = '⚠️ 警报：红外探照灯扫过！避开红光区域！';
+    const sweepMs = 2400;
+    const beamHalfW = 44;
+    let sweepStarted = false;
+    let sweepUntil = 0;
+    let beamX = 0;
+    let flashUntil = 0;
+    let flashColor;
     let extensions = 0;
     const roundMs = 14000;
     const aimMs = 1100;
@@ -6433,15 +7393,47 @@ window.Acts4to5 = (function () {
       $('grab-total').textContent = money.formatYuan(gs.slotCents + gs.grabCents + gs.compCents);
     }
 
-    function announce(text, now) {
+    function announce(text, now, duration = 1750) {
+      if (now < sweepUntil) return;
       banner.textContent = text;
       hidden('grab-banner', false);
-      bannerUntil = now + 1750;
+      bannerUntil = now + duration;
     }
 
     function showCap(now) {
       hidden('grab-cap-badge', false);
-      announce('金库已被搬空！老板宣布破产！剩余金币已自动兑换为 2027 年度好运值。', now);
+      announce(capMessage, now);
+    }
+
+    function startSweep(now, remainingMs) {
+      if (!sweepStarted && remainingMs <= 7500) {
+        sweepStarted = true;
+        announce(sweepMessage, now, sweepMs);
+        sweepUntil = now + sweepMs;
+        audio.playSpotlightAlarm();
+      }
+    }
+
+    function drawSweep(now) {
+      if (now >= sweepUntil) return;
+      // 判定沿用画面上最后一帧的光束中心，避免低帧率时点到看不见的红光。
+      const progress = 1 - (sweepUntil - now) / sweepMs;
+      beamX = view.w * (1 - Math.abs(2 * progress - 1));
+      const left = beamX - beamHalfW;
+      const width = beamHalfW * 2;
+      const light = ctx.createLinearGradient(left, 0, left + width, 0);
+      light.addColorStop(0, 'rgba(255,0,45,0.52)');
+      light.addColorStop(0.5, 'rgba(255,20,65,0.24)');
+      light.addColorStop(1, 'rgba(255,0,45,0.52)');
+      ctx.save();
+      ctx.fillStyle = light;
+      ctx.fillRect(left, 0, width, view.h);
+      ctx.fillStyle = '#ff536b';
+      ctx.shadowColor = '#ff0033';
+      ctx.shadowBlur = 9;
+      ctx.fillRect(left, 0, 2, view.h);
+      ctx.fillRect(left + width - 2, 0, 2, view.h);
+      ctx.restore();
     }
 
     function checkDouble(now) {
@@ -6454,8 +7446,9 @@ window.Acts4to5 = (function () {
     }
 
     function launch(kind, x, y, vx, vy) {
+      const r = kind === 'coin' ? 25 : 29;
       items.push({
-        kind, x, y, vx, vy, r: kind === 'coin' ? 25 : 29,
+        kind, x, y: clamp(y, itemTopY(r), view.h - r), vx, vy, r,
         angle: random(-0.3, 0.3), spin: random(-1.8, 1.8),
       });
     }
@@ -6493,13 +7486,40 @@ window.Acts4to5 = (function () {
       comboBadge.style.animation = '';
     }
 
-    function collect(item, now) {
+    function deduct(amount, now, color) {
+      const lost = Math.min(gs.grabCents, amount);
+      gs.grabCents -= lost;
+      comboCount = 0;
+      lastPickupTs = -Infinity;
+      hidden('grab-combo-badge', true);
+      if (gs.grabCents < grabCap) {
+        hidden('grab-cap-badge', true);
+        if (banner.textContent === capMessage) hidden('grab-banner', true);
+      }
+      flashColor = color;
+      flashUntil = now + 150;
+      updateTotal();
+      return lost;
+    }
+
+    function collect(item, now, tapX = item.x, tapY = item.y) {
       if (boss && boss.target === item) boss.target = null;
       const { x, y, kind } = item;
       if (kind === 'smoke') {
+        const lost = deduct(150, now, '#ff002b');
+        gs.bombHitCount++;
+        audio.playBombBoom();
+        window.haptic([60, 40, 80]);
+        // 特效按逆序绘制，让扣款提示浮在烟雾上方。
+        floatText(lost ? '-' + money.formatYuan(lost) + ' 炸弹!' : '轰! 差点扣钱!', x, y, now, '#ff4255', 20, 'danger');
         effects.push({ type: 'smoke', x, y, start: now, duration: 1200 });
-        floatText('咳咳！黑烟遮眼！', x, y, now, '#fff');
-        audio.playTauntPop();
+        return;
+      }
+      if (now < sweepUntil && Math.abs(tapX - beamX) <= beamHalfW) {
+        const lost = deduct(100, now, '#fff');
+        gs.caughtCount++;
+        audio.playCameraShutter();
+        floatText(lost ? '被发现了! -' + money.formatYuan(lost) : '被红光扫到了!', tapX, tapY, now, '#ff4255', 20, 'danger');
         return;
       }
       pickupCombo(now);
@@ -6529,11 +7549,16 @@ window.Acts4to5 = (function () {
       }
     }
 
+    function bossTopY() {
+      // 从头像上缘留出探头动画和金线提示的位置。
+      return Math.min(view.h - 39, safeTopY + 26 + 39);
+    }
+
     function peek(now) {
       const side = pick(['left', 'right', 'top']);
-      const top = Math.min(view.h - 94, gs.isReplayMode ? 244 : 202);
+      const top = bossTopY();
       const x = side === 'top' ? view.w * pick([0.21, 0.79]) : side === 'left' ? 40 : view.w - 40;
-      const y = side === 'top' ? top : random(top, view.h - 92);
+      const y = side === 'top' ? top : random(top, Math.max(top, view.h - 92));
       boss = {
         side, x, y, targetX: x, targetY: y, r: 39, hp: 3, start: now, knocked: false,
         target: null, pullAt: 0, retreatAt: 1280,
@@ -6552,6 +7577,10 @@ window.Acts4to5 = (function () {
       floatText(pick(taunts), x, y - 22 - (3 - boss.hp) * 16, now, '#fff6db', 14);
       if (boss.hp > 0) return;
       gs.bossKnockoutCount++;
+      if (now < sweepUntil) {
+        sweepUntil = bannerUntil = 0;
+        hidden('grab-banner', true);
+      }
       boss.knocked = true;
       boss.target = null;
       boss.start = now;
@@ -6585,7 +7614,7 @@ window.Acts4to5 = (function () {
           index = i;
         }
       });
-      if (index !== -1) collect(items.splice(index, 1)[0], now);
+      if (index !== -1) collect(items.splice(index, 1)[0], now, x, y);
     });
 
     function findTarget() {
@@ -6593,7 +7622,7 @@ window.Acts4to5 = (function () {
       let nearest = Infinity;
       for (const item of items) {
         if (item.kind !== 'coin' && item.kind !== 'bag' && item.kind !== 'packet') continue;
-        if (item.y < 140 || item.y > view.h - item.r || item.x < 0 || item.x > view.w) continue;
+        if (item.y < itemTopY(item.r) || item.y > view.h - item.r || item.x < 0 || item.x > view.w) continue;
         const d = (item.x - boss.x) ** 2 + (item.y - boss.y) ** 2;
         if (d > 90 ** 2 && d < nearest) {
           target = item;
@@ -6661,7 +7690,7 @@ window.Acts4to5 = (function () {
       const vertical = boss.side === 'top';
       // 移动过程中的触碰也按实际绘制位置判定。
       boss.x = boss.targetX + (vertical ? 0 : direction * 92 * slide);
-      boss.y = boss.targetY - (vertical ? (boss.targetY + 50) * slide : 0);
+      boss.y = boss.targetY - (vertical ? 26 * slide : 0);
       // 每次探头只锁定一次。被抢先捡走后不把倒计时转移到另一枚金币。
       if (!boss.knocked && !boss.pullAt && age >= 180 && age < 700) {
         const target = findTarget();
@@ -6676,6 +7705,7 @@ window.Acts4to5 = (function () {
       if (boss.target) drawTether(now, boss.target);
       ctx.save();
       ctx.translate(boss.x, boss.y);
+      if (vertical) ctx.globalAlpha = 1 - slide;
       ctx.rotate(boss.knocked ? direction * slide * TAU : Math.sin(age / 135) * 0.09);
       glow(ctx, 0, 0, 61, '#ffd658');
       circle(ctx, 0, 0, boss.r, '#ffda73');
@@ -6688,7 +7718,44 @@ window.Acts4to5 = (function () {
       ctx.restore();
     }
 
+    function drawBomb(item, now) {
+      const { x, y, r } = item;
+      const pulse = (1 + Math.sin(now / 90)) / 2;
+      ctx.save();
+      glow(ctx, x, y, r * 1.8, '#ff0036');
+      ctx.beginPath();
+      ctx.arc(x, y, r + 2 + 4 * pulse, 0, TAU);
+      ctx.strokeStyle = '#ff1747';
+      ctx.lineWidth = 3 + 2 * pulse;
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(item.angle);
+      sprite(ctx, 'bomb', r);
+      ctx.restore();
+      const label = '别点! -¥1.50';
+      ctx.font = '900 14px ' + sans;
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      const pad = ctx.measureText(label).width / 2 + 5;
+      const tx = clamp(x, pad, view.w - pad);
+      const ty = Math.min(view.h - 6, y - r - 12 < safeTopY + 18 ? y + r + 24 : y - r - 12);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#96001e';
+      ctx.strokeText(label, tx, ty);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(label, tx, ty);
+      ctx.restore();
+    }
+
     function drawEffects(now) {
+      if (now < flashUntil) {
+        ctx.save();
+        ctx.globalAlpha = 0.48 * (flashUntil - now) / 150;
+        ctx.fillStyle = flashColor;
+        ctx.fillRect(0, 0, view.w, view.h);
+        ctx.restore();
+      }
       for (let i = effects.length - 1; i >= 0; i--) {
         const e = effects[i];
         const p = clamp((now - e.start) / e.duration, 0, 1);
@@ -6729,7 +7796,8 @@ window.Acts4to5 = (function () {
           const bubble = e.type === 'bubble';
           const pad = Math.min(view.w / 2, ctx.measureText(e.text).width / 2 + (bubble ? 16 : 7));
           const x = clamp(e.x, pad, view.w - pad);
-          const y = clamp(e.y, 150, view.h - 46) - 58 * p;
+          const danger = e.type === 'danger';
+          const y = Math.min(view.h - 8, Math.max(safeTopY + e.size + 5, Math.min(e.y, view.h - 46) - 58 * p));
           if (bubble) {
             ctx.lineCap = 'round';
             ctx.lineWidth = 30;
@@ -6740,7 +7808,7 @@ window.Acts4to5 = (function () {
             ctx.stroke();
           } else {
             ctx.lineWidth = 4;
-            ctx.strokeStyle = '#521023';
+            ctx.strokeStyle = danger ? '#fff' : '#521023';
             ctx.strokeText(e.text, x, y, view.w - 12);
           }
           ctx.fillStyle = e.color;
@@ -6774,10 +7842,15 @@ window.Acts4to5 = (function () {
         bannerUntil = 0;
       }
       const { w, h } = view;
+      startSweep(now, remainingMs);
+      safeTopY = getSafeTopY();
+      if (boss) {
+        boss.targetY = boss.side === 'top' ? bossTopY() : clamp(boss.targetY, bossTopY(), h - boss.r);
+      }
       ctx.clearRect(0, 0, w, h);
       if (doubleMode) drawSpeedlines(now);
       if (now >= nextSpawn) {
-        launch(chooseItem(ratio(), extensions), w / 2, 92, random(-0.46, 0.46) * w, random(-215, -95));
+        launch(chooseItem(ratio(), extensions), w / 2, safeTopY + 26, random(-0.46, 0.46) * w, random(-215, -95));
         nextSpawn = now + (doubleMode ? 85 : 170);
       }
       for (let i = items.length - 1; i >= 0; i--) {
@@ -6799,6 +7872,8 @@ window.Acts4to5 = (function () {
           item.x += item.vx * dt;
           item.y += item.vy * dt;
         }
+        // 上抛、牵引或横幅换行都不能把道具藏到 HUD 后面。
+        item.y = Math.max(item.y, itemTopY(item.r));
         item.angle += item.spin * dt;
         if (item.y > h + item.r) {
           if (boss && boss.target === item) boss.target = null;
@@ -6809,12 +7884,17 @@ window.Acts4to5 = (function () {
           item.vx *= -0.68;
           item.x = clamp(item.x, item.r, w - item.r);
         }
+        if (item.kind === 'smoke') continue;
         ctx.save();
         ctx.translate(item.x, item.y);
         ctx.rotate(item.angle);
         glow(ctx, 0, 0, item.r * 1.65, 'rgba(255,203,62,0.56)');
-        sprite(ctx, item.kind === 'smoke' ? 'bomb' : item.kind, item.r);
+        sprite(ctx, item.kind, item.r);
         ctx.restore();
+      }
+      drawSweep(now);
+      for (const item of items) {
+        if (item.kind === 'smoke') drawBomb(item, now);
       }
       if (!boss && now >= nextBoss) peek(now);
       if (boss) drawBoss(now);
@@ -6855,6 +7935,8 @@ window.Acts4to5 = (function () {
       + ' ' + [date.getHours(), date.getMinutes(), date.getSeconds()].map(pad).join(':');
     const receipt = {
       ...gs, filesOpened: gs.filesOpened.slice(), myName: CONFIG.myName, closingPS: CONFIG.closingPS,
+      isReplayMode: Boolean(gs.isReplayMode),
+      bombHitCount: gs.bombHitCount ?? 0, caughtCount: gs.caughtCount ?? 0, bsodDodged: gs.bsodDodged ?? false,
     };
     if (!gs.isReplayMode) window.Store.saveLockedReceipt(receipt);
     enterAct5(receipt, { animatePrint: true, isRevisit: false });
@@ -6976,14 +8058,21 @@ window.Acts4to5 = (function () {
       ? '0 次违规（罕见老实人）'
       : '违规翻牌 ' + (receipt.violationCount || 0) + ' 次';
     const cap = receipt.grabCents >= money.getBudgetCents().grabCap ? '成功搬空金库' : '满载而归';
-    const luck = receipt.luckPoints > 0 ? ' · 额外好运值 +' + receipt.luckPoints : '';
-    return '本次战绩：' + branch + ' · 查获黑幕 1 次 · 拆毁机器 1 台 · 暴打老板 '
-      + (receipt.bossHitCount || 0) + ' 次 · ' + cap + luck;
+    const parts = [
+      '本次战绩：' + branch, '查获黑幕 1 次', '拆毁机器 1 台',
+      '暴打老板 ' + (receipt.bossHitCount || 0) + ' 次', cap,
+    ];
+    if (receipt.luckPoints > 0) parts.push('额外好运值 +' + receipt.luckPoints);
+    if (receipt.bsodDodged) parts.push('蓝屏骗过老板');
+    if (receipt.bombHitCount > 0) parts.push('踩雷 ' + receipt.bombHitCount + ' 次');
+    if (receipt.caughtCount > 0) parts.push('被抓包 ' + receipt.caughtCount + ' 次');
+    return parts.join(' · ');
   }
 
   // 屏幕和导出使用同一组已格式化的字段，重访时不读取二刷战绩。
   function receiptFields(receipt) {
     return {
+      isReplay: Boolean(receipt.isReplayMode),
       her: receipt.herName || CONFIG.defaultHerName,
       boss: receipt.myName || CONFIG.myName,
       slot: money.formatYuan(receipt.slotCents),
@@ -7085,9 +8174,19 @@ window.Acts4to5 = (function () {
       lines.forEach((line, i) => text(line, x, top + i * lineHeight, size, ink, 500, 'left', width));
     }
 
-    text('2027 年度黑心老板 · 强制赔偿清单', 375, 116, 36, ink, 900, 'center');
-    text('受害人：' + fields.her, 76, 177, 23, muted, 600, 'left', 354);
-    text('责任人：' + fields.boss, 674, 177, 23, muted, 600, 'right', 225);
+    text('2027 年度黑心老板 · 强制赔偿清单', 375, fields.isReplay ? 98 : 116, 36, ink, 900, 'center');
+    if (fields.isReplay) {
+      ctx.fillStyle = red;
+      ctx.beginPath();
+      ctx.arc(165, 132, 21, Math.PI / 2, Math.PI * 1.5);
+      ctx.arc(585, 132, 21, -Math.PI / 2, Math.PI / 2);
+      ctx.closePath();
+      ctx.fill();
+      text('【娱乐二刷 · 不作为实际赔付凭证】', 375, 140, 24, '#fff', 900, 'center', 424);
+    }
+    const partiesY = fields.isReplay ? 188 : 177;
+    text('受害人：' + fields.her, 76, partiesY, 23, muted, 600, 'left', 354);
+    text('责任人：' + fields.boss, 674, partiesY, 23, muted, 600, 'right', 225);
     rule(207);
     text('赔偿明细项目', 76, 250, 22, muted, 700);
     text('核定金额', 674, 250, 22, muted, 700, 'right');
@@ -7107,7 +8206,7 @@ window.Acts4to5 = (function () {
     text(fields.total, 674, 562, 58, red, 900, 'right', 345, mono);
     ctx.fillStyle = '#f2e8d5';
     ctx.fillRect(76, 598, 598, 136);
-    wrap(fields.stats, 94, 639, 562, 22, 35, 3, ' · ');
+    wrap(fields.stats, 94, 629, 562, 21, 29, 4, ' · ');
     ctx.save();
     ctx.fillStyle = '#fff0ec';
     ctx.fillRect(76, 759, 598, 142);
@@ -7163,6 +8262,18 @@ window.Acts4to5 = (function () {
     ctx.restore();
     rule(1140);
     text(fields.time, 674, 1176, 22, muted, 500, 'right', 550, mono);
+    if (fields.isReplay) {
+      ctx.save();
+      ctx.translate(375, 555);
+      ctx.rotate(-Math.PI / 6);
+      ctx.globalAlpha = 0.32;
+      ctx.strokeStyle = stampInk;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(-324, -54, 648, 108);
+      ctx.textBaseline = 'middle';
+      text('娱乐二刷 · 不可兑现', 0, 0, 68, stampInk, 900, 'center', 608);
+      ctx.restore();
+    }
     return canvas.toDataURL('image/png');
   }
 
@@ -7220,18 +8331,32 @@ window.Acts4to5 = (function () {
   }
 
   function enterAct5(receipt, options = {}) {
-    const stage = begin('scene-act5');
     const fields = receiptFields(receipt);
-    Object.keys(fields).forEach((key) => { $('rcp-' + key).textContent = fields[key]; });
+    window.gameState.isReplayMode = fields.isReplay;
+    const stage = begin('scene-act5');
+    Object.keys(fields).forEach((key) => {
+      if (key !== 'isReplay') $('rcp-' + key).textContent = fields[key];
+    });
+    hidden('receipt-replay-watermark', !fields.isReplay);
+    $('receipt-replay-watermark').setAttribute('aria-hidden', String(!fields.isReplay));
     $('rcp-barcode').innerHTML = FxEngine.renderBarcodeSvg(receipt.receiptCode);
     hidden('locked-revisit-banner', options.isRevisit !== true);
     const scroll = document.querySelector('.act5-scroll');
     // 防止小屏 flex 布局把打印纸压扁并裁掉下半张。
     Array.from(scroll.children).forEach((el) => { el.style.flexShrink = '0'; });
-    const topInset = window.gameState.isReplayMode || options.isRevisit ? 56 : 18;
-    scroll.style.paddingTop = 'calc(' + topInset + 'px + env(safe-area-inset-top))';
+    function updatePrinterInset() {
+      if (fields.isReplay) {
+        const bottom = $('replay-banner').getBoundingClientRect().bottom - scroll.getBoundingClientRect().top;
+        scroll.style.paddingTop = 'max(calc(56px + env(safe-area-inset-top)), ' + Math.ceil(bottom + 12) + 'px)';
+      } else {
+        scroll.style.paddingTop = options.isRevisit ? 'calc(56px + env(safe-area-inset-top))' : '';
+      }
+    }
+    updatePrinterInset();
+    if (fields.isReplay) stage.on(window, 'resize', updatePrinterInset);
     scroll.scrollTop = 0;
     const paper = $('receipt-paper');
+    paper.classList.toggle('is-replay', fields.isReplay);
     const stamp = $('receipt-stamp');
     // 以头像栏定位印章，附言换行或屏幕旋转时也不会遮住防伪码。
     const corner = paper.querySelector('.receipt-boss-corner');

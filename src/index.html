@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no, email=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#32060c" />
+  <title>2027 · 不太正规的红包领取中心</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- 顶部全局控件：二刷提示 + 静音按钮 -->
+    <div id="replay-banner" class="replay-banner hidden">
+      <span>娱乐二刷模式 · 不改变原赔付金额</span>
+      <button id="btn-back-locked" type="button" class="replay-link-btn">查看原凭证</button>
+    </div>
+
+    <button id="btn-mute" type="button" class="mute-btn" aria-label="静音开关">
+      <span id="mute-icon">🔊</span>
+    </button>
+
+    <!-- 全局电影感分幕转场幕布 -->
+    <div id="chapter-curtain" class="chapter-curtain hidden" role="dialog" aria-live="polite">
+      <div class="chapter-card">
+        <div id="chapter-tag" class="chapter-tag">第一幕</div>
+        <h2 id="chapter-title" class="chapter-title">绝对公平（？）的红包局</h2>
+        <p id="chapter-sub" class="chapter-sub">朱世鹏拍胸脯保证：盯紧 ¥888.88，绝无暗箱。</p>
+        <div class="chapter-progress"><i id="chapter-progress-bar"></i></div>
+        <div id="chapter-skip-hint" class="chapter-skip-hint hidden">轻点跳过 ›</div>
+      </div>
+    </div>
+
+    <!-- 全局 Toast -->
+    <div id="global-toast" class="global-toast" role="status" aria-live="polite"></div>
+
+    <!-- =========================================================
+         开场登记卡：让她自己填写昵称（自然融入剧情）
+         ========================================================= -->
+    <section id="scene-checkin" class="scene scene-checkin active" aria-label="贵宾登记">
+      <div class="bg-layer bg-arcade"></div>
+      <canvas id="checkin-ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+      <div class="checkin-blur-scrim"></div>
+      <div class="checkin-card">
+        <div class="checkin-ribbon">2027 NEW YEAR SPECIAL</div>
+        <div class="checkin-boss-row">
+          <div class="boss-avatar-frame boss-smug-ring">
+            <img class="boss-avatar-img" data-mood="smug" alt="老板头像" />
+          </div>
+          <div class="speech-bubble compact">
+            “来者何人？先签个大名，一会儿好给你开那张——绝不赖账的收据。”
+          </div>
+        </div>
+
+        <h1 class="checkin-title">不太正规的<br /><span>红包领取中心</span></h1>
+        <p class="checkin-subtitle">本系统由老板本人开发，公平性存疑。</p>
+
+        <label class="checkin-label" for="input-her-name">领奖人尊姓大名 / 昵称</label>
+        <input
+          id="input-her-name"
+          class="checkin-input"
+          type="text"
+          maxlength="12"
+          placeholder="写个你喜欢的称呼吧"
+          autocomplete="off"
+        />
+
+        <div id="quick-nick-chips" class="quick-chips"></div>
+
+        <button id="btn-checkin-go" type="button" class="btn-gold-primary btn-pulse">
+          签好了，去盯紧 888.88！
+        </button>
+
+        <p class="checkin-foot">责任人：<span id="checkin-boss-name">朱世鹏</span> · 绝无暗箱操作（大概）</p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         第一幕：史上最公平的红包抽奖（暗箱翻牌）
+         ========================================================= -->
+    <section id="scene-act1" class="scene scene-act1" aria-label="第一幕 红包抽奖">
+      <div class="bg-layer bg-arcade"></div>
+      <canvas id="act1-ambient-canvas" class="ambient-canvas" aria-hidden="true"></canvas>
+      <div class="marquee-lights top"></div>
+      <div id="act1-violation-badge" class="violation-badge hidden">违规 ×1</div>
+
+      <header class="act1-header">
+        <div class="act1-pill">2027 元旦特别福利</div>
+        <h2 id="act1-title" class="act1-title">盯紧那个大的，每人严格限选 1 个！</h2>
+      </header>
+
+      <!-- 老板实时气泡吐槽栏 -->
+      <div class="act1-boss-bar">
+        <div class="boss-avatar-wrap" id="act1-boss-wrap">
+          <img id="act1-boss-img" class="boss-avatar-img" data-mood="smug" alt="老板" />
+        </div>
+        <div id="act1-boss-bubble" class="speech-bubble">
+          “先看好 888.88 在哪儿，眨眼算你输。”
+        </div>
+      </div>
+
+      <!-- 弹幕轨道 -->
+      <div id="act1-danmaku" class="danmaku-layer" aria-hidden="true"></div>
+
+      <!-- 红包洗牌桌面（5 个绝对定位槽位，translate3d 平滑换位） -->
+      <div id="envelope-stage" class="envelope-stage">
+        <!-- JS 动态生成 5 个 3D 立体红包 -->
+      </div>
+
+      <!-- 底部操作区 -->
+      <footer class="act1-footer">
+        <button id="btn-start-shuffle" type="button" class="btn-gold-primary btn-pulse">
+          盯紧了，开始洗牌
+        </button>
+        <button id="btn-honest-accept" type="button" class="btn-ghost-muted hidden">
+          算了，含泪收下 ¥0.01
+        </button>
+        <p class="act1-disclaimer">本活动公开、公平、公正，绝无任何暗箱操作。</p>
+      </footer>
+
+      <!-- 第 5 张长按 1.5s 蓄力覆盖层 -->
+      <div id="hold-overlay" class="hold-overlay hidden" role="dialog" aria-label="长按开启大奖">
+        <div class="hold-rays"></div>
+        <div class="hold-tip" id="hold-tip">最后一个大的归你，长按 1.5 秒拆开！</div>
+        <div class="hold-target" id="hold-target">
+          <svg class="hold-ring-svg" viewBox="0 0 180 180">
+            <circle class="hold-ring-bg" cx="90" cy="90" r="80" />
+            <circle id="hold-ring-fg" class="hold-ring-fg" cx="90" cy="90" r="80" />
+          </svg>
+          <div class="hold-card-core">
+            <img class="hold-cover-img" src="./assets/red_packet_cover.webp" alt="大奖红包" />
+            <span class="hold-label">按住不放</span>
+          </div>
+        </div>
+        <div id="hold-sub" class="hold-sub">蓄力中... 0%</div>
+      </div>
+
+      <!-- 皱巴巴白纸揭秘弹窗 -->
+      <div id="paper-reveal-modal" class="modal-backdrop hidden" role="dialog" aria-label="白纸揭秘">
+        <div class="crumpled-paper">
+          <div class="paper-tape"></div>
+          <div class="paper-zero">¥0.00</div>
+          <div class="paper-divider"></div>
+          <p class="paper-msg">
+            此处原有 <strong>¥888.88</strong><br />
+            —— 已被老板提前取走<br />
+            <span class="paper-smile">（并顺手留了个礼貌微笑 🙂）</span>
+          </p>
+          <div class="paper-clue-stamp">
+            内部编号：CAM-01 桌底监控录像已自动留存
+          </div>
+          <div class="paper-boss-stamp">
+            <img class="boss-mini-img" data-mood="smug" alt="老板得意" />
+          </div>
+          <button id="btn-to-act2-taunt" type="button" class="btn-crimson-primary">
+            不对劲！拿着白纸条找他对质
+          </button>
+        </div>
+      </div>
+
+      <!-- 老实人兜底破防弹窗 -->
+      <div id="honest-modal" class="modal-backdrop hidden" role="dialog" aria-label="老板破防">
+        <div class="dialog-card">
+          <div class="dialog-boss">
+            <img class="boss-avatar-img" data-mood="sweat" alt="老板破防" />
+          </div>
+          <h3 class="dialog-title">等一下！你还真只点一个啊？</h3>
+          <p class="dialog-body">
+            我后面辛辛苦苦写了那么多代码，你好歹违规配合一下嘛！
+          </p>
+          <div class="dialog-actions">
+            <button id="btn-honest-continue" type="button" class="btn-gold-primary">
+              行吧，配合你继续翻
+            </button>
+            <button id="btn-honest-cctv" type="button" class="btn-outline-light">
+              不翻了，直接查监控
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         第二幕：结算挑衅 -> 黑白监控抓现行 -> 10连砸机碎屏
+         ========================================================= -->
+    <section id="scene-act2" class="scene scene-act2" aria-label="第二幕 查监控与拆台">
+      <!-- 子视图 A：0.01 挑衅结算页 -->
+      <div id="act2-taunt" class="act2-subview active">
+        <div class="bg-layer bg-arcade"></div>
+        <div class="taunt-card">
+          <div class="taunt-badge">抽奖机强行结算（已无视您违规拆开的其余红包）</div>
+          <div class="taunt-amount">¥0.01</div>
+          <p class="taunt-sub">恭喜！您已击败全国 <strong>0%</strong> 的用户</p>
+          <div class="taunt-boss-line">
+            <img class="boss-avatar-img" data-mood="smug" alt="老板挑衅" />
+            <div class="speech-bubble compact">“什么白纸条？反正你也没证据说我动过手脚~”</div>
+          </div>
+          <div class="taunt-clue-pill">
+            🔴 线索：白纸条背面印着「桌底 CAM-01 监控正在录像」
+          </div>
+          <div class="taunt-actions">
+            <button id="btn-accept-reality" type="button" class="btn-ghost-dark">
+              含泪接受现实
+            </button>
+            <button id="btn-open-cctv" type="button" class="btn-gold-primary">
+              我有证据！调取 CAM-01 桌底监控
+            </button>
+          </div>
+          <p id="taunt-feedback" class="taunt-feedback hidden">这都能忍？建议你先看看监控。</p>
+        </div>
+      </div>
+
+      <!-- 子视图 B：黑白监控回放（约 6 秒） -->
+      <div id="act2-cctv" class="act2-subview">
+        <div class="cctv-shell">
+          <div class="cctv-screen" id="cctv-screen">
+            <div class="cctv-scanlines"></div>
+            <div class="cctv-noise"></div>
+            <div class="cctv-glass-glare"></div>
+            <div id="cctv-glitch-bar" class="cctv-glitch-bar hidden"></div>
+            <div class="cctv-hud-top">
+              <span class="cctv-rec"><span class="rec-dot"></span>REC ● <em id="cctv-frame" class="cctv-frame">F:0001</em></span>
+              <span id="cctv-time">2026-12-31 23:58:14</span>
+            </div>
+            <div class="cctv-hud-bottom">
+              <span>CAM-01 · 红包桌底隐蔽视角</span>
+              <span id="cctv-speed">1.0x</span>
+            </div>
+
+            <!-- 监控舞台：被偷换的红包 + 伸出的贼手 + 放大红框 -->
+            <div class="cctv-stage" id="cctv-stage">
+              <div class="cctv-spotlight"></div>
+              <div class="cctv-table">
+                <div class="cctv-trapdoor" id="cctv-trapdoor"><span>暗格</span></div>
+              </div>
+              <div class="cctv-envelopes">
+                <div class="cctv-env"><span>福</span></div>
+                <div class="cctv-env"><span>福</span></div>
+                <div class="cctv-env target" id="cctv-target-env">
+                  <span id="cctv-env-text">¥888.88</span>
+                </div>
+                <div class="cctv-env"><span>福</span></div>
+                <div class="cctv-env"><span>福</span></div>
+              </div>
+              <div id="cctv-flashlight" class="cctv-flashlight hidden"></div>
+              <div id="cctv-zoom-box" class="cctv-zoom-box hidden">
+                <span class="reticle-corner tl"></span><span class="reticle-corner tr"></span>
+                <span class="reticle-corner bl"></span><span class="reticle-corner br"></span>
+                <span class="zoom-tag">发现暗格偷换!</span>
+              </div>
+              <!-- 鬼鬼祟祟伸出的手 SVG -->
+              <div id="cctv-sneaky-hand" class="cctv-sneaky-hand">
+                <svg viewBox="0 0 180 220" class="sneaky-hand-svg">
+                  <rect x="64" y="132" width="52" height="88" rx="12" fill="#2c2c2c" stroke="#111" stroke-width="3" />
+                  <rect x="64" y="132" width="52" height="14" fill="#555" />
+                  <g id="hand-grab-group">
+                    <path d="M58 134 C54 100, 62 72, 74 68 L106 68 C118 72, 126 100, 122 134 Z" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
+                    <path d="M72 72 L70 36 C70 28, 82 28, 82 36 L82 68" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
+                    <path d="M88 68 L90 32 C90 24, 102 24, 102 32 L102 68" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
+                    <path d="M104 72 L114 48 C118 40, 128 46, 124 54 L112 80" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
+                    <path d="M62 104 L42 88 C36 82, 44 72, 52 78 L68 92" fill="#e6e6e6" stroke="#1a1a1a" stroke-width="3" />
+                    <g id="hand-bill-group" opacity="0">
+                      <rect id="hand-stolen-bill" x="30" y="16" width="120" height="44" rx="5" fill="#d8d8d8" stroke="#111" stroke-width="3" />
+                      <text x="90" y="45" text-anchor="middle" font-size="20" font-weight="900" fill="#111">¥888.88</text>
+                    </g>
+                  </g>
+                  <g id="hand-peace-group" opacity="0">
+                    <image href="./assets/prop_peace.webp" x="28" y="8" width="124" height="124" />
+                  </g>
+                </svg>
+              </div>
+              <div id="cctv-shutter-flash" class="cctv-shutter-flash hidden"></div>
+            </div>
+
+            <!-- 偷拍角落里的老板得意剪影 + 低声密谋气泡（置于缩放层外，防止裁剪与遮挡） -->
+            <div id="cctv-boss-peek" class="cctv-boss-peek">
+              <div class="cctv-whisper">“嘿嘿趁她眨眼换掉！”</div>
+              <img class="boss-avatar-img" data-mood="smug" alt="嫌疑人" />
+            </div>
+
+            <!-- 鲜红通缉印章 -->
+            <div id="cctv-wanted-stamp" class="wanted-stamp hidden">
+              <div class="wanted-inner">
+                <strong>证据确凿</strong>
+                <span id="wanted-suspect">嫌疑人：朱世鹏</span>
+                <small>（且顺手比了个耶）</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="cctv-footer">
+            <p id="cctv-caption" class="cctv-caption">正在调取 23:58 关键录像...</p>
+            <div id="cctv-boss-slipup" class="cctv-slipup hidden">
+              <img class="boss-mini-img" data-mood="sweat" alt="老板说漏嘴" />
+              <div class="cctv-slipup-text">
+                <strong>老板通话说漏嘴：</strong>
+                “卧槽监控忘关了？！反正核心后台和私房钱锁在<strong>抽奖机后面的防弹机箱</strong>里，你又打不开——”
+              </div>
+            </div>
+            <button id="btn-to-smash" type="button" class="btn-crimson-primary hidden">
+              说漏嘴了吧？把机箱外壳砸开！
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 子视图 C：10 次物理暴力拆台 -->
+      <div id="act2-smash" class="act2-subview">
+        <div class="smash-bg" id="smash-bg">
+          <div id="smash-siren" class="smash-siren hidden"></div>
+          <div id="smash-fx-layer" class="smash-fx-layer" aria-hidden="true"></div>
+
+          <div class="smash-header">
+            <div class="smash-mission-tip">🎯 正在破拆防弹机箱（背后隐藏：朱世鹏的私人电脑）</div>
+            <div class="smash-meter-label">
+              <span>机箱破拆进度</span>
+              <span id="smash-pct">0%</span>
+            </div>
+            <div class="smash-meter-track">
+              <div id="smash-meter-fill" class="smash-meter-fill"></div>
+            </div>
+          </div>
+
+          <!-- 3D 抽奖机器机身（外层负责持续倾斜，内层负责击打抖动） -->
+          <div class="machine-wrap" id="machine-wrap">
+            <img id="smash-siren-icon" class="smash-siren-icon hidden" src="./assets/prop_siren.webp" alt="警报" />
+            <div class="machine-shake-inner" id="machine-shake-inner">
+              <div class="machine-top-sign">公平抽奖机 · V2027</div>
+              <div class="machine-screen">
+                <div id="machine-pc-peek" class="machine-pc-peek">
+                  <span>WIN98 后台主机</span>
+                </div>
+                <div class="machine-boss-behind" id="machine-boss-behind">
+                  <img id="smash-boss-img" class="boss-avatar-img" data-mood="sweat" alt="慌张老板" />
+                </div>
+                <div class="machine-display-text" id="machine-display-text">¥0.01</div>
+                <!-- 蛛网裂纹 SVG -->
+                <svg id="crack-svg" class="crack-svg" viewBox="0 0 300 220" preserveAspectRatio="none">
+                  <g class="crack-layer" data-stage="1" opacity="0" stroke="rgba(255,255,255,0.85)" stroke-width="2" fill="none">
+                    <path d="M150 110 L110 70 L85 50" />
+                    <path d="M150 110 L195 78 L230 62" />
+                    <path d="M150 110 L165 160 L180 198" />
+                  </g>
+                  <g class="crack-layer" data-stage="2" opacity="0" stroke="rgba(255,255,255,0.92)" stroke-width="2.2" fill="none">
+                    <path d="M150 110 L90 120 L40 135" />
+                    <path d="M150 110 L215 128 L275 148" />
+                    <path d="M150 110 L132 45 L120 12" />
+                    <path d="M110 70 L142 62 L175 72 L195 78" />
+                    <path d="M118 118 L152 145 L192 124" />
+                  </g>
+                  <g class="crack-layer" data-stage="3" opacity="0" stroke="#fff" stroke-width="2.6" fill="none">
+                    <path d="M110 70 L55 88 L12 105" />
+                    <path d="M195 78 L250 40 L288 18" />
+                    <path d="M165 160 L92 178 L28 205" />
+                    <path d="M165 160 L236 184 L286 210" />
+                  </g>
+                </svg>
+                <!-- 飞出的螺丝与冒电彩线 -->
+                <div id="machine-wires" class="machine-wires hidden">
+                  <span class="wire wire-r"></span>
+                  <span class="wire wire-y"></span>
+                  <span class="wire wire-b"></span>
+                  <img class="wire-spark-img" src="./assets/prop_spark.webp" alt="火花" />
+                </div>
+                <div id="machine-bolts" class="machine-bolts"></div>
+              </div>
+              <div class="machine-panel" id="machine-panel">
+                <span class="panel-btn p-red"></span>
+                <span class="panel-btn p-gold"></span>
+                <span class="panel-slot"></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="smash-bubble" class="speech-bubble smash-bubble">
+            “机器可是我熬夜写的，别真砸啊……”
+          </div>
+
+          <button id="btn-smash" type="button" class="btn-smash">
+            给我砸！<span id="smash-count">(0/12)</span>
+          </button>
+        </div>
+
+        <!-- 砸机第 6 下：老板私下封口费陷阱弹窗 -->
+        <div id="smash-bribe-modal" class="modal-backdrop hidden" role="dialog" aria-label="老板试图贿赂">
+          <div class="dialog-card">
+            <div class="dialog-boss">
+              <img class="boss-avatar-img" data-mood="beg" alt="求饶老板" />
+            </div>
+            <h3 class="dialog-title">等等别砸了！！</h3>
+            <p class="dialog-body">
+              我私下转你 <strong>¥0.88 封口费</strong>，咱们就当无事发生行不行？！
+            </p>
+            <div class="dialog-actions">
+              <button id="btn-bribe-fake" type="button" class="btn-outline-light">
+                收下 ¥0.88 封口费
+              </button>
+              <button id="btn-bribe-continue" type="button" class="btn-crimson-primary">
+                谁稀罕，继续给我砸！
+              </button>
+            </div>
+            <p id="bribe-feedback" class="taunt-feedback hidden">想得美！这按钮是老板画的饼，快继续砸！</p>
+          </div>
+        </div>
+
+        <!-- 全屏碎玻璃物理 Canvas -->
+        <canvas id="smash-canvas" class="fx-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         第三幕：老板私人电脑（复古 Win98 三图标桌面）
+         ========================================================= -->
+    <section id="scene-act3" class="scene scene-act3" aria-label="第三幕 老板私人后台">
+      <div class="win98-desktop">
+        <div class="win98-wallpaper">
+          <canvas id="win98-starfield" class="win98-starfield" aria-hidden="true"></canvas>
+          <div class="win98-boss-sticker">
+            <img class="boss-avatar-img" data-mood="smug" alt="老板壁纸" />
+            <div class="win98-sticker-caption">老板的绝对公平后台 · 1998</div>
+          </div>
+        </div>
+
+        <div class="win98-icons">
+          <button type="button" class="win98-icon" data-file="plan">
+            <span class="icon-art">
+              <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+                <path d="M4 11h14l4 5h22v24H4z" fill="#f5cf5e" stroke="#3b2f0b" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M4 16h40v24H4z" fill="#ffe17d" stroke="#3b2f0b" stroke-width="2.5" stroke-linejoin="round"/>
+                <rect x="6" y="18" width="36" height="3" fill="#fff4c4"/>
+                <rect x="13" y="25" width="22" height="3" fill="#b88c1e"/>
+                <rect x="13" y="31" width="14" height="3" fill="#b88c1e"/>
+              </svg>
+            </span>
+            <span class="icon-label">黑幕策划案.txt</span>
+          </button>
+
+          <button type="button" class="win98-icon" data-file="log">
+            <span class="icon-art">
+              <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+                <rect x="9" y="5" width="30" height="38" rx="1.5" fill="#fffdf7" stroke="#222" stroke-width="2.5"/>
+                <rect x="9" y="5" width="30" height="8" fill="#1b6db2" stroke="#222" stroke-width="2.5"/>
+                <line x1="15" y1="20" x2="33" y2="20" stroke="#333" stroke-width="2.5"/>
+                <line x1="15" y1="27" x2="33" y2="27" stroke="#333" stroke-width="2.5"/>
+                <line x1="15" y1="34" x2="27" y2="34" stroke="#c81e2c" stroke-width="2.5"/>
+              </svg>
+            </span>
+            <span class="icon-label">受害者行为日志.txt</span>
+          </button>
+
+          <button type="button" class="win98-icon" data-file="trash">
+            <span class="icon-art">
+              <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+                <path d="M12 14h24l-3 28H15z" fill="#d9e4ea" stroke="#22303c" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M10 10h28v4H10z" fill="#b8c9d4" stroke="#22303c" stroke-width="2.5"/>
+                <line x1="19" y1="20" x2="20" y2="36" stroke="#536878" stroke-width="2.2"/>
+                <line x1="24" y1="20" x2="24" y2="36" stroke="#536878" stroke-width="2.2"/>
+                <line x1="29" y1="20" x2="28" y2="36" stroke="#536878" stroke-width="2.2"/>
+                <rect x="18" y="6" width="12" height="4" fill="#9fb2bf" stroke="#22303c" stroke-width="2"/>
+              </svg>
+            </span>
+            <span class="icon-label">回收站 (老板良心)</span>
+          </button>
+
+          <button type="button" class="win98-icon icon-vault" data-file="vault">
+            <span class="icon-art vault-glow">
+              <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+                <rect x="7" y="9" width="34" height="30" rx="3" fill="#2c333f" stroke="#f7cf68" stroke-width="2.5"/>
+                <rect x="11" y="13" width="26" height="22" rx="1.5" fill="#1a1f28" stroke="#d49e35" stroke-width="2"/>
+                <circle cx="24" cy="24" r="7" fill="#f7cf68" stroke="#7a5108" stroke-width="2"/>
+                <line x1="24" y1="18" x2="24" y2="30" stroke="#5e3d05" stroke-width="2.2"/>
+                <line x1="18" y1="24" x2="30" y2="24" stroke="#5e3d05" stroke-width="2.2"/>
+                <circle cx="24" cy="24" r="2.2" fill="#fff5cc"/>
+              </svg>
+            </span>
+            <span class="icon-label">老板私人金库.exe</span>
+          </button>
+        </div>
+
+        <!-- 经典 Win98 开始菜单 -->
+        <div id="win98-start-menu" class="win98-start-menu hidden" role="menu">
+          <div class="start-sidebar"><span>BOSS <strong>98</strong></span></div>
+          <div class="start-items">
+            <button type="button" class="start-item" data-start-action="plan">📁 黑幕策划案.txt</button>
+            <button type="button" class="start-item" data-start-action="log">📄 受害者行为日志.txt</button>
+            <button type="button" class="start-item" data-start-action="trash">🗑️ 老板良心回收站</button>
+            <div class="start-sep"></div>
+            <button type="button" class="start-item" data-start-action="destroy">💣 销毁黑幕证据.bat</button>
+            <div class="start-sep"></div>
+            <button type="button" class="start-item start-item-gold" data-start-action="vault">🔒 启动私人金库.exe</button>
+          </div>
+        </div>
+
+        <!-- 模态遮罩：阻止背景图标被穿透点击或弹窗叠放 -->
+        <div id="win98-modal-backdrop" class="win98-modal-backdrop hidden" aria-hidden="true"></div>
+
+        <!-- Win98 经典报错弹窗 -->
+        <div id="win98-error-dialog" class="win98-error-dialog hidden" role="alertdialog">
+          <div class="win98-titlebar">
+            <span>系统警告 - 权限不足</span>
+            <button id="btn-win98-err-close" type="button" class="win98-close" aria-label="关闭">×</button>
+          </div>
+          <div class="win98-error-body">
+            <span class="win98-error-icon">⛔</span>
+            <p id="win98-error-text">权限不足：系统已站在受害者这边，拒绝销毁黑幕证据！</p>
+          </div>
+          <div class="win98-error-actions">
+            <button id="btn-win98-err-ok" type="button" class="win98-mini-btn">确定 (OK)</button>
+          </div>
+        </div>
+
+        <!-- Win98 金库证据提示弹窗（不死锁） -->
+        <div id="win98-vault-hint" class="win98-error-dialog hidden" role="dialog" aria-label="金库密码提示">
+          <div class="win98-titlebar">
+            <span>老板私人金库.exe - 访问提示</span>
+            <button id="btn-vault-hint-close" type="button" class="win98-close" aria-label="关闭">×</button>
+          </div>
+          <div class="win98-error-body">
+            <span class="win98-error-icon">🔒</span>
+            <p>先看看【黑幕策划案.txt】或【受害者行为日志.txt】，看看老板背后怎么编排你的~</p>
+          </div>
+          <div class="win98-error-actions vault-hint-actions">
+            <button id="btn-vault-read-plan" type="button" class="win98-mini-btn">先看黑幕策划案</button>
+            <button id="btn-vault-force-open" type="button" class="win98-mini-btn">不看，强行撬锁</button>
+          </div>
+        </div>
+
+        <!-- Win98 紧急查岗警报条（5 秒倒计时伪装蓝屏） -->
+        <div id="win98-emergency" class="win98-emergency hidden" role="alert">
+          <div class="win98-em-text">
+            🚨 紧急情况：<span id="win98-em-boss">朱世鹏</span>正在赶来查岗！
+            <strong id="win98-em-timer">5.0s</strong>
+          </div>
+          <button id="btn-win98-bsod" type="button" class="win98-em-btn">
+            假装电脑蓝屏躲避！
+          </button>
+        </div>
+
+        <!-- 假装 Win98 蓝屏躲避界面 -->
+        <div id="win98-bsod" class="win98-bsod hidden" aria-live="assertive">
+          <div class="bsod-badge">Windows 98</div>
+          <p>FATAL_ERROR: 老板正在查岗，系统已紧急假装死机……</p>
+          <p>*** STOP: 0x00000888 (0xBAD_BOSS, 0x00000001)</p>
+          <p class="bsod-sub">（嘘……别动，等他以为电脑坏了走开！）</p>
+        </div>
+
+        <!-- Win98 桌面引导气泡 -->
+        <div id="win98-balloon" class="win98-balloon">
+          🕵️ 发现朱世鹏的私人主机！先翻翻桌上的罪证再开金库吧~
+        </div>
+
+        <!-- 复古 Win98 记事本弹窗 -->
+        <div id="win98-window" class="win98-window hidden" role="dialog" aria-label="记事本窗口">
+          <div class="win98-titlebar">
+            <span id="win98-win-title">黑幕策划案.txt - 记事本</span>
+            <button id="btn-win98-close" type="button" class="win98-close" aria-label="关闭窗口">×</button>
+          </div>
+          <div class="win98-menubar">
+            <span>文件(F)</span><span>编辑(E)</span><span>绝密(S)</span><span>帮助(H)</span>
+          </div>
+          <div id="win98-win-body" class="win98-content"></div>
+          <div class="win98-statusbar">
+            <span id="win98-status">已读取老板绝密文档</span>
+            <button id="btn-win98-open-vault" type="button" class="win98-mini-btn">打开金库.exe →</button>
+          </div>
+        </div>
+
+        <!-- 底部任务栏 -->
+        <div class="win98-taskbar">
+          <button id="btn-win98-start" type="button" class="win98-start">
+            <span class="start-flag">⊞</span> 开始
+          </button>
+          <div class="win98-task-title" id="win98-task-owner">老板的破电脑</div>
+          <div class="win98-tray">
+            <span id="win98-clock">23:59</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         第四幕：A+B 融合 — 篡改后台 -> 幸运老虎机 -> 10秒疯狂抢钱
+         ========================================================= -->
+    <section id="scene-act4" class="scene scene-act4" aria-label="第四幕 老板金库失控">
+      <!-- 阶段 1：后台篡改余额 -->
+      <div id="act4-hack" class="act4-subview active">
+        <canvas id="hack-matrix-canvas" class="ambient-canvas hack-matrix-canvas" aria-hidden="true"></canvas>
+        <div class="hack-shell">
+          <div class="hack-badge">ROOT ACCESS GRANTED · 已强制接管</div>
+          <div class="hack-status-line">
+            <span>当前发放金额：<strong class="text-danger">¥0.01</strong></span>
+            <span>管理员权限：<strong>已接管</strong></span>
+          </div>
+
+          <h2 class="hack-title">随便填一个<br /><span>你想要的红包金额</span></h2>
+
+          <div class="hack-input-box" id="hack-input-box">
+            <span class="hack-currency">¥</span>
+            <input
+              id="input-hack-amount"
+              class="hack-input"
+              type="text"
+              inputmode="decimal"
+              placeholder="比如 520 / 888.88 / 1314"
+              autocomplete="off"
+            />
+            <div id="hack-chains" class="hack-chains hidden">
+              <img class="chains-icon" src="./assets/prop_chains.webp" alt="" />
+              <span>已锁定 · 防破产协议生效</span>
+            </div>
+          </div>
+
+          <div class="quick-chips hack-chips" id="hack-quick-chips">
+            <button type="button" class="chip-btn" data-hack-preset="520">520</button>
+            <button type="button" class="chip-btn" data-hack-preset="888.88">888.88</button>
+            <button type="button" class="chip-btn" data-hack-preset="1314">1314</button>
+            <button type="button" class="chip-btn" data-hack-preset="99999">99999</button>
+          </div>
+
+          <div class="hack-boss-card">
+            <img id="hack-boss-img" class="boss-avatar-img" data-mood="sweat" alt="老板反应" />
+            <div id="hack-boss-bubble" class="speech-bubble compact">
+              “手下留情啊，老板明天还要吃早饭……”
+            </div>
+          </div>
+
+          <button id="btn-hack-confirm" type="button" class="btn-gold-primary">
+            确认修改
+          </button>
+
+          <div id="hack-alarm-banner" class="hack-alarm-banner hidden">
+            ⚠️ 检测到管理员权限遭到非法滥用！防火墙已落锁！快敲碎 3 道红锁强行闯入金库！
+          </div>
+          <div id="hack-firewall-locks" class="hack-firewall-locks hidden">
+            <button type="button" class="fw-lock-btn" data-lock="0">🔒 锁 1</button>
+            <button type="button" class="fw-lock-btn" data-lock="1">🔒 锁 2</button>
+            <button type="button" class="fw-lock-btn" data-lock="2">🔒 锁 3</button>
+          </div>
+          <button id="btn-hack-next" type="button" class="btn-crimson-primary hidden">
+            跳过撬锁，看老板又搞什么鬼 →
+          </button>
+        </div>
+      </div>
+
+      <!-- 阶段 2：幸运老虎机 -->
+      <div id="act4-slot" class="act4-subview">
+        <div class="bg-layer bg-arcade"></div>
+        <canvas id="slot-confetti-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+        <div class="slot-stage" id="slot-stage">
+          <div class="slot-top-promise">
+            “老板已放弃抵抗。本次抽奖绝无黑幕，抽到多少，基础红包就是多少。”
+          </div>
+
+          <div class="slot-machine-row">
+            <div class="slot-machine" id="slot-machine">
+              <div class="slot-marquee" id="slot-marquee">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+              <div class="slot-label">LUCKY VAULT · 2027</div>
+              <div class="slot-reels" id="slot-reels">
+                <span class="slot-yen">¥</span>
+                <div class="reel"><span class="reel-digit" data-reel="0">0</span></div>
+                <div class="reel"><span class="reel-digit" data-reel="1">8</span></div>
+                <div class="reel"><span class="reel-digit" data-reel="2">8</span></div>
+                <span class="slot-dot">.</span>
+                <div class="reel"><span class="reel-digit" data-reel="3">8</span></div>
+                <div class="reel"><span class="reel-digit" data-reel="4">8</span></div>
+              </div>
+              <div class="slot-tray">
+                <div id="slot-leak-coins" class="slot-leak-coins"></div>
+              </div>
+              <div id="slot-smoke" class="slot-smoke hidden"></div>
+            </div>
+
+            <!-- 机械拉杆（右侧内收 ≥28px，防侧滑返回误触） -->
+            <button id="slot-lever" type="button" class="slot-lever" aria-label="拉下拉杆">
+              <span class="lever-shaft"></span>
+              <span class="lever-knob"></span>
+            </button>
+          </div>
+
+          <button id="btn-slot-spin" type="button" class="btn-gold-primary">
+            拉下拉杆 / 点击开摇
+          </button>
+
+          <div id="slot-leak-alert" class="slot-leak-alert hidden">
+            <img class="inline-siren" src="./assets/prop_siren.webp" alt="" />
+            严重故障：金库泄压阀已损坏！大量资金正在泄漏！请立即远离设备！
+          </div>
+
+          <div id="slot-leak-boss" class="slot-leak-boss hidden">
+            <img class="boss-avatar-img" data-mood="beg" alt="惊恐老板" />
+            <div class="speech-bubble compact">“别捡！！！快关掉网页！！！”</div>
+          </div>
+        </div>
+
+        <!-- 假结局祝贺弹窗 -->
+        <div id="slot-fake-modal" class="modal-backdrop hidden">
+          <div class="dialog-card celebration-card">
+            <div class="celeb-confetti" aria-hidden="true">
+              <img class="celeb-popper-img" src="./assets/prop_confetti.webp" alt="礼花" />
+            </div>
+            <h3 class="dialog-title">恭喜获得 <span id="slot-fake-amount">¥78.88</span>！</h3>
+            <p class="dialog-body">本次活动到此结束……大概吧。</p>
+            <button id="btn-slot-accept-fake" type="button" class="btn-gold-primary">
+              好吧，收下这点底薪
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 阶段 3：10 秒疯狂抢钱 -->
+      <div id="act4-grab" class="act4-subview">
+        <div class="grab-hud">
+          <div class="grab-stat">
+            <span class="grab-stat-label">剩余时间</span>
+            <span id="grab-timer" class="grab-timer">14.00s</span>
+          </div>
+          <div class="grab-stat grab-stat-right">
+            <span class="grab-stat-label">当前总额</span>
+            <span id="grab-total" class="grab-total">¥78.88</span>
+          </div>
+        </div>
+
+        <div class="grab-badges">
+          <span id="grab-double-badge" class="grab-badge double hidden">👑 全场双倍 2x！</span>
+          <span id="grab-cap-badge" class="grab-badge cap hidden">🏦 金库已搬空！</span>
+          <span id="grab-combo-badge" class="grab-badge combo hidden">COMBO x2</span>
+          <span id="grab-boss-hits" class="grab-badge hits">暴打老板 0 次</span>
+        </div>
+
+        <!-- 顶部老板举白旗 / 破产横幅 -->
+        <div id="grab-banner" class="grab-banner hidden"></div>
+
+        <!-- 60FPS 抢钱与暴打老板 Canvas -->
+        <canvas id="grab-canvas" class="grab-canvas"></canvas>
+
+        <!-- 3-2-1 开抢准备倒计时层 -->
+        <div id="grab-ready-overlay" class="grab-ready-overlay hidden" aria-live="assertive">
+          <div id="grab-ready-text" class="grab-ready-text">3</div>
+          <div class="grab-ready-sub">金库漏钱啦！准备好手速！</div>
+        </div>
+
+        <!-- 底部轻提示 -->
+        <div class="grab-hint">狂点金币红包捡钱 · 老板冒头连点 3 下暴打爆金！</div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         尾声：复古热敏小票 + 烟花 + 高清长按保存 + 三连彩蛋
+         ========================================================= -->
+    <section id="scene-act5" class="scene scene-act5" aria-label="尾声 强制赔偿小票">
+      <canvas id="fireworks-canvas" class="fx-canvas fireworks-canvas"></canvas>
+      <canvas id="act5-confetti-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+      <div class="act5-scroll">
+        <div id="locked-revisit-banner" class="locked-revisit-banner hidden">
+          想重刷？晚了，老板已经把卷闸门拉下来了。
+        </div>
+
+        <div class="printer-slot">
+          <div class="printer-led"></div>
+          <div class="printer-mouth"></div>
+        </div>
+
+        <div class="receipt-viewport">
+          <article id="receipt-paper" class="receipt-paper">
+            <div class="receipt-sawtooth top"></div>
+            <div class="receipt-inner">
+              <div class="receipt-brand">2027 年度黑心老板 · 强制赔偿清单</div>
+              <div id="receipt-replay-watermark" class="receipt-replay-watermark hidden" aria-hidden="true">
+                娱乐二刷 · 不可兑现
+              </div>
+              <div class="receipt-parties">
+                <span>受害人：<strong id="rcp-her">神秘VIP</strong></span>
+                <span>责任人：<strong id="rcp-boss">朱世鹏</strong></span>
+              </div>
+              <div class="receipt-dashed"></div>
+
+              <table class="receipt-table">
+                <thead>
+                  <tr><th>赔偿明细项目</th><th class="num">核定金额</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>金库老虎机保底金额</td><td class="num" id="rcp-slot">¥78.00</td></tr>
+                  <tr><td>金库失控期间抢救资金</td><td class="num" id="rcp-grab">¥0.00</td></tr>
+                  <tr><td>老板作弊精神损失赔偿</td><td class="num" id="rcp-comp">¥10.00</td></tr>
+                  <tr><td>老板上诉与反悔申请</td><td class="num text-danger">驳回</td></tr>
+                </tbody>
+              </table>
+
+              <div class="receipt-dashed"></div>
+
+              <div class="receipt-total-row">
+                <span>最终应赔付总额</span>
+                <strong id="rcp-total">¥88.00</strong>
+              </div>
+
+              <div class="receipt-stats" id="rcp-stats"></div>
+
+              <div class="receipt-code-box">
+                <span>凭据防伪暗码：</span>
+                <strong id="rcp-code">#27-0000</strong>
+                <div id="rcp-barcode" class="rcp-barcode"></div>
+              </div>
+
+              <div class="receipt-boss-corner">
+                <img class="boss-mini-img" data-mood="deadpan" alt="生无可恋老板" />
+              </div>
+
+              <p class="receipt-ps" id="rcp-ps"></p>
+              <div class="receipt-time" id="rcp-time"></div>
+
+              <!-- 鲜红倾斜盖章 -->
+              <div id="receipt-stamp" class="receipt-stamp hidden">老板已<br />无力回天</div>
+            </div>
+            <div class="receipt-sawtooth bottom"></div>
+          </article>
+        </div>
+
+        <div class="act5-actions">
+          <button id="btn-save-receipt" type="button" class="btn-gold-primary">
+            保存 / 截图凭证去兑现
+          </button>
+          <button id="btn-extra-comp" type="button" class="btn-outline-light">
+            申请追加赔偿
+          </button>
+          <p id="extra-comp-msg" class="extra-comp-msg hidden"></p>
+          <button id="btn-replay-fun" type="button" class="btn-replay-sub">
+            再玩一遍（仅娱乐，不重复赔付）
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas 渲染高清小票图片弹窗（微信长按保存） -->
+      <div id="receipt-img-modal" class="modal-backdrop hidden" role="dialog" aria-label="保存赔偿小票">
+        <div class="img-modal-card">
+          <p class="img-modal-tip">长按图片保存，或直接截屏发给老板强制执行</p>
+          <img id="receipt-export-img" class="receipt-export-img" alt="强制赔偿小票" />
+          <button id="btn-close-img-modal" type="button" class="btn-gold-primary">关 闭</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 可选：老板端防伪暗码核验弹窗（URL 加 ?verify=1 打开） -->
+    <div id="verify-modal" class="modal-backdrop hidden" role="dialog" aria-label="防伪暗码核验">
+      <div class="dialog-card">
+        <h3 class="dialog-title">老板端 · 防伪暗码核验</h3>
+        <label class="checkin-label" for="verify-her">她的昵称</label>
+        <input id="verify-her" class="checkin-input" type="text" placeholder="小票上的受害人昵称" />
+        <label class="checkin-label" for="verify-amount">小票总额（元）</label>
+        <input id="verify-amount" class="checkin-input" type="text" inputmode="decimal" placeholder="例如 110.18" />
+        <div id="verify-result" class="verify-result">输入后点击计算即可核对 #27-XXXX</div>
+        <div class="dialog-actions">
+          <button id="btn-verify-calc" type="button" class="btn-gold-primary">计算暗码</button>
+          <button id="btn-verify-close" type="button" class="btn-outline-light">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 构建脚本会自动内联 CSS 与以下 JS 顺序 -->
+  <script src="./config.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./fx.js"></script>
+  <script src="./acts-1-3.js"></script>
+  <script src="./acts-4-5.js"></script>
+  <script src="./main.js"></script>
+</body>
+</html>
