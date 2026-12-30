@@ -4263,7 +4263,7 @@ button {
         <div class="grab-hud">
           <div class="grab-stat">
             <span class="grab-stat-label">剩余时间</span>
-            <span id="grab-timer" class="grab-timer">11.00s</span>
+            <span id="grab-timer" class="grab-timer">12.00s</span>
           </div>
           <div class="grab-stat grab-stat-right">
             <span class="grab-stat-label">当前总额</span>
@@ -4513,8 +4513,8 @@ window.CONFIG = {
       ? location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '')
       : '') || '/';
     return {
-      lockedReceipt: `redpacket_2027_locked_receipt_v42::${scope}`,
-      nickname: `redpacket_2027_her_name_v42::${scope}`,
+      lockedReceipt: `redpacket_2027_locked_receipt_v43::${scope}`,
+      nickname: `redpacket_2027_her_name_v43::${scope}`,
     };
   })(),
 };
@@ -7380,17 +7380,22 @@ window.Acts4to5 = (function () {
   function surface(stage, id) {
     const canvas = $(id);
     const ctx = canvas.getContext('2d');
-    const view = { canvas, ctx, w: 0, h: 0 };
+    const view = { canvas, ctx, w: 0, h: 0, resize: null };
     function resize() {
-      const dpr = window.devicePixelRatio || 1;
-      view.w = canvas.clientWidth || window.innerWidth;
-      view.h = canvas.clientHeight || window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nw = canvas.clientWidth || window.innerWidth;
+      const nh = canvas.clientHeight || window.innerHeight;
+      if (nw <= 0 || nh <= 0) return;
+      view.w = nw;
+      view.h = nh;
       canvas.width = Math.round(view.w * dpr);
       canvas.height = Math.round(view.h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
+    view.resize = resize;
     resize();
     stage.on(window, 'resize', resize);
+    if (window.visualViewport) stage.on(window.visualViewport, 'resize', resize);
     stage.disposeWith(() => { canvas.width = canvas.height = 1; });
     return view;
   }
@@ -7425,40 +7430,43 @@ window.Acts4to5 = (function () {
 
   const ATTEMPT_CONFIGS = {
     1: {
-      label: '标准难度', badgeClass: '', durationMs: 11000,
+      label: '标准难度', badgeClass: '', durationMs: 12000,
       feeAddCents: 0, cumulativeFeeCents: 0,
-      readySub: '第 1 次机会：避开炸弹和红光，冲刺 ¥30 上限！',
-      amounts: { coin: 25, bag: 60, packet: 120, diamond: 200 },
-      gravity: 1040, spawnMs: 215, doubleSpawnMs: 130,
-      hitPad: 11, coinR: 21, otherR: 24,
-      bombProb: 0.16, bombPenalty: 200,
-      maxExtensions: 1, extMs: 800, crownMs: 2200,
-      sweeps: [8200, 3800], sweepMs: 2000, beamHalfW: 44, sweepPenalty: 150,
-      bossInterval: [1600, 2300], bossHp: 3, aimMs: 800, bossDropCoins: 3, doubleThresholdMs: 2500,
+      readySub: '第 1 次机会：避开炸弹和红光，稳准点金币！',
+      amounts: { coin: 20, bag: 50, packet: 100, diamond: 180 },
+      weights: { diamond: 0.03, packet: 0.08, bag: 0.22, crown: 0.03, hourglass: 0.03 },
+      gravity: 790, spawnMs: 165, doubleSpawnMs: 95,
+      hitPad: 18, coinR: 25, otherR: 29,
+      bombProb: 0.14, bombPenalty: 150,
+      maxExtensions: 1, extMs: 1000, crownMs: 2400,
+      sweeps: [6500], sweepMs: 2400, beamHalfW: 44, sweepPenalty: 150,
+      bossInterval: [1800, 2600], bossHp: 3, aimMs: 1000, bossDropCoins: 3, doubleThresholdMs: 2500,
     },
     2: {
-      label: '加压电网', badgeClass: 'lv2', durationMs: 10000,
+      label: '加压重抢', badgeClass: 'lv2', durationMs: 11500,
       feeAddCents: 250, cumulativeFeeCents: 250,
-      readySub: '第 2 次机会（已扣 ¥2.50 手续费）：炸弹更密、下落更快！',
-      amounts: { coin: 25, bag: 65, packet: 135, diamond: 220 },
-      gravity: 1220, spawnMs: 195, doubleSpawnMs: 120,
-      hitPad: 10, coinR: 20, otherR: 23,
-      bombProb: 0.21, bombPenalty: 250,
-      maxExtensions: 1, extMs: 700, crownMs: 2000,
-      sweeps: [7600, 3600], sweepMs: 1800, beamHalfW: 48, sweepPenalty: 200,
-      bossInterval: [1300, 1900], bossHp: 4, aimMs: 680, bossDropCoins: 3, doubleThresholdMs: 2200,
+      readySub: '第 2 次机会（已扣 ¥2.50 手续费）：炸弹更密、双重红光警戒！',
+      amounts: { coin: 20, bag: 55, packet: 110, diamond: 200 },
+      weights: { diamond: 0.04, packet: 0.09, bag: 0.22, crown: 0.03, hourglass: 0.02 },
+      gravity: 790, spawnMs: 165, doubleSpawnMs: 95,
+      hitPad: 18, coinR: 25, otherR: 29,
+      bombProb: 0.20, bombPenalty: 200,
+      maxExtensions: 1, extMs: 800, crownMs: 2200,
+      sweeps: [7800, 3600], sweepMs: 2200, beamHalfW: 46, sweepPenalty: 200,
+      bossInterval: [1600, 2300], bossHp: 3, aimMs: 900, bossDropCoins: 4, doubleThresholdMs: 2400,
     },
     3: {
-      label: '终极熔断', badgeClass: 'lv3', durationMs: 9500,
+      label: '终极豪赌', badgeClass: 'lv3', durationMs: 11000,
       feeAddCents: 350, cumulativeFeeCents: 600,
-      readySub: '最后 1 次机会（累计扣 ¥6.00）：三重红光扫射，生死由命！',
-      amounts: { coin: 30, bag: 70, packet: 150, diamond: 250 },
-      gravity: 1380, spawnMs: 180, doubleSpawnMs: 110,
-      hitPad: 9, coinR: 19, otherR: 22,
-      bombProb: 0.26, bombPenalty: 300,
-      maxExtensions: 0, extMs: 0, crownMs: 1800,
-      sweeps: [7500, 4800, 2200], sweepMs: 1650, beamHalfW: 52, sweepPenalty: 250,
-      bossInterval: [1100, 1600], bossHp: 4, aimMs: 580, bossDropCoins: 4, doubleThresholdMs: 2000,
+      readySub: '最后 1 次机会（累计扣 ¥6.00）：高密地雷阵，全凭手稳！',
+      amounts: { coin: 25, bag: 60, packet: 120, diamond: 220 },
+      weights: { diamond: 0.05, packet: 0.11, bag: 0.22, crown: 0.03, hourglass: 0 },
+      gravity: 790, spawnMs: 165, doubleSpawnMs: 95,
+      hitPad: 18, coinR: 25, otherR: 29,
+      bombProb: 0.26, bombPenalty: 250,
+      maxExtensions: 0, extMs: 0, crownMs: 2000,
+      sweeps: [7500, 3200], sweepMs: 2000, beamHalfW: 48, sweepPenalty: 250,
+      bossInterval: [1400, 2000], bossHp: 4, aimMs: 850, bossDropCoins: 4, doubleThresholdMs: 2200,
     },
   };
   const taunts = [
@@ -7470,20 +7478,21 @@ window.Acts4to5 = (function () {
   function chooseItem(ratio, extensions, cfg) {
     let n = Math.random() - cfg.bombProb;
     if (n < 0) return 'smoke';
-    if (extensions < cfg.maxExtensions) {
-      if (n < 0.04) return 'hourglass';
-      n -= 0.04;
+    const w = cfg.weights;
+    if (extensions < cfg.maxExtensions && w.hourglass > 0) {
+      if (n < w.hourglass) return 'hourglass';
+      n -= w.hourglass;
     }
-    if (n < 0.04) return 'crown';
-    n -= 0.04;
-    if (ratio < 0.72) {
-      if (n < 0.05) return 'diamond';
-      if (n < 0.16) return 'packet';
-      if (n < 0.42) return 'bag';
-    } else if (ratio < 0.95) {
-      if (n < 0.02) return 'diamond';
-      if (n < 0.07) return 'packet';
-      if (n < 0.23) return 'bag';
+    if (n < w.crown) return 'crown';
+    n -= w.crown;
+    if (ratio < 0.95) {
+      const scale = ratio < 0.72 ? 1 : 0.45;
+      const d = w.diamond * scale;
+      const p = w.packet * scale;
+      const b = w.bag * scale;
+      if (n < d) return 'diamond';
+      if (n < d + p) return 'packet';
+      if (n < d + p + b) return 'bag';
     }
     return 'coin';
   }
@@ -7536,11 +7545,11 @@ window.Acts4to5 = (function () {
       const canvasRect = canvas.getBoundingClientRect();
       const bottom = Math.max(hud.getBoundingClientRect().bottom, badges.getBoundingClientRect().bottom,
         banner.classList.contains('hidden') ? canvasRect.top : banner.getBoundingClientRect().bottom);
-      return clamp(bottom - canvasRect.top, 0, view.h);
+      return clamp(bottom - canvasRect.top, 64, Math.min(220, view.h * 0.34));
     }
 
     function itemTopY(r) {
-      return Math.min(view.h - r, Math.max(safeTopY + 26, safeTopY + r));
+      return Math.min(view.h - r, safeTopY + r);
     }
 
     const items = [];
@@ -8066,15 +8075,23 @@ window.Acts4to5 = (function () {
         bannerUntil = 0;
       }
       const { w, h } = view;
+      if (canvas.clientWidth > 0 && canvas.clientHeight > 0 &&
+          (canvas.clientWidth !== w || canvas.clientHeight !== h)) {
+        view.resize();
+      }
       startSweep(now, remainingMs);
       safeTopY = getSafeTopY();
       if (boss) {
         boss.targetY = boss.side === 'top' ? bossTopY() : clamp(boss.targetY, bossTopY(), h - boss.r);
       }
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, view.w, view.h);
       if (doubleMode) drawSpeedlines(now);
       if (now >= nextSpawn) {
-        launch(chooseItem(ratio(), extensions, cfg), w / 2, safeTopY + 26, random(-0.46, 0.46) * w, random(-215, -95));
+        const spawnKind = chooseItem(ratio(), extensions, cfg);
+        const spawnR = spawnKind === 'coin' ? cfg.coinR : cfg.otherR;
+        const spawnX = clamp(view.w * random(0.28, 0.72), spawnR + 14, view.w - spawnR - 14);
+        const spawnY = Math.min(view.h - spawnR - 10, safeTopY + 56);
+        launch(spawnKind, spawnX, spawnY, random(-0.34, 0.34) * view.w, random(-155, -55));
         nextSpawn = now + (doubleMode ? cfg.doubleSpawnMs : cfg.spawnMs);
       }
       for (let i = items.length - 1; i >= 0; i--) {
